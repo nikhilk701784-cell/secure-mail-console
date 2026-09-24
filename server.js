@@ -99,8 +99,7 @@ app.post("/api/verify", async (req, res) => {
 /* ---------------- SEND BATCH ---------------- */
 
 app.post("/api/send-batch", async (req, res) => {
-
-  const { email, appPassword, senderName, subject, messageBody, recipients, cfToken } = req.body;
+  const { email, appPassword, senderName, subject, messageBody, recipients, includeOptOut, delayMs = 600 } = req.body;
 
   if (!email || !appPassword || !recipients?.length) {
     return res.status(400).json({
@@ -109,10 +108,10 @@ app.post("/api/send-batch", async (req, res) => {
     });
   }
 
-  if (recipients.length > 10) {
+  if (recipients.length > 20) {
     return res.status(400).json({
-        success: false,
-        message: "Batch too large. Max 10."
+      success: false,
+      message: "Batch too large. Maximum 20 recipients per batch."
     });
   }
 
@@ -120,31 +119,59 @@ app.post("/api/send-batch", async (req, res) => {
   let sent = 0;
   let failed = 0;
 
-  // Send all emails in parallel for maximum speed
-  const results = await Promise.allSettled(recipients.map(recipient =>
-      transporter.sendMail({
-          from: `"${senderName}" <${email}>`,
-          to: recipient,
-          subject: subject,
-          text: messageBody,
-          html: `<p>${messageBody}</p>`
-      }).then(() => ({ success: true, recipient }))
-      .catch(error => {
-          console.error("Email failed:", recipient, error);
-          return { success: false, recipient, error: error.message };
-      })
-  ));
+  // Anti-spam opt-out footer
+  const optOutText = includeOptOut ? "\n\n---\nIf you do not wish to receive future communications, simply reply with STOP to unsubscribe." : "";
+  const optOutHtml = includeOptOut ? "<br><br><hr style='border:none;border-top:1px solid #e2e8f0;margin:18px 0;'><p style='font-size:11px;color:#718096;margin:0;'>If you do not wish to receive future communications, simply reply with <strong>STOP</strong> to unsubscribe.</p>" : "";
 
-  for (const result of results) {
-      if (result.status === 'fulfilled' && result.value.success) sent++;
-      else failed++;
+  const finalPlainText = messageBody + optOutText;
+  const formattedHtml = messageBody.replace(/\n/g, '<br>') + optOutHtml;
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  // Staggered delivery with safe delay between sends to prevent Gmail spam rate limiting
+  for (let i = 0; i < recipients.length; i++) {
+    if (activeSessions['global_stop']) {
+      failed += (recipients.length - i);
+      break;
+    }
+
+    const recipient = String(recipients[i]).trim();
+    if (!emailRegex.test(recipient)) {
+      console.warn("Invalid email format skipped:", recipient);
+      failed++;
+      continue;
+    }
+
+    try {
+      await transporter.sendMail({
+        from: `"${senderName}" <${email}>`,
+        to: recipient,
+        subject: subject,
+        text: finalPlainText,
+        html: formattedHtml,
+        headers: {
+          'X-Mailer': 'SecureMailEngine/2.0',
+          'Precedence': 'bulk'
+        }
+      });
+      sent++;
+    } catch (err) {
+      console.error(`Email send failed for ${recipient}:`, err.message);
+      failed++;
+    }
+
+    // Gentle pacing delay between recipients to avoid triggering Gmail rapid-fire detection
+    if (i < recipients.length - 1 && delayMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, Math.min(Math.max(delayMs, 200), 3000)));
+    }
   }
 
   res.json({
-      success: true,
-      results: { sent, failed }
+    success: true,
+    results: { sent, failed }
   });
 });
+
 
 /* ---------------- STOP PROCESS ---------------- */
 

@@ -4,32 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bulk Mail Sender | Direct 1-to-1 Inbox Engine</title>
+    <title>Secure Mail Console | High-Deliverability Cold Outreach</title>
     <!-- Google Fonts: Inter & Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <!-- Password Gate Overlay -->
+    <!-- Security Password Gate Overlay -->
     <div id="password-gate" class="password-gate">
         <div class="gate-card">
             <div class="logo gate-logo">
-                <svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="18" rx="3"/><path d="m6 9 10 8 10-8"/></svg>
+                <i class="fa-solid fa-envelope-shield"></i>
             </div>
-            <h2>Bulk Mail Sender</h2>
-            <p>Enter 1-to-1 console security password to continue</p>
+            <h2>Secure Mail Console</h2>
+            <p>Enter your access password to open the workspace</p>
             <form id="gate-form" autocomplete="off">
                 <div class="field" style="text-align: left; margin-bottom: 14px;">
                     <label for="gate-password">Access Password</label>
                     <div class="password-wrap">
                         <input type="password" id="gate-password" placeholder="Enter console password..." autocomplete="off" required>
-                        <span id="toggle-gate-password" class="eye"><i class="fa-regular fa-eye"></i></span>
+                        <span id="toggle-gate-password" class="eye" title="Toggle visibility"><i class="fa-regular fa-eye"></i></span>
                     </div>
                 </div>
                 <div id="gate-error" class="gate-error hidden">
@@ -37,7 +37,7 @@
                     <span>Incorrect password. Please try again.</span>
                 </div>
                 <button type="submit" id="gate-submit-btn" class="send" style="height: 44px; margin-top: 6px;">
-                    Enter Console &rarr;
+                    <span>Open Console</span> &rarr;
                 </button>
             </form>
         </div>
@@ -45,221 +45,311 @@
 
     <!-- Main Application Container -->
     <div class="app hidden" id="main-app">
-        <!-- Top Dark Bar -->
-        <div class="topbar">
-            <span>Bulk Mail Sender</span>
-        </div>
+        <!-- Top Navigation Bar -->
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="topbar-brand">
+                    <i class="fa-solid fa-shield-halved" style="color:#3b82f6;"></i>
+                    <span>Secure Mail Console</span>
+                    <span class="version-tag">v2.5 Protected</span>
+                </div>
+                <div class="topbar-right">
+                    <div class="spam-shield-pill">
+                        <i class="fa-solid fa-circle-check text-success"></i>
+                        <span>Anti-Spam Guard Active</span>
+                    </div>
+                </div>
+            </div>
+        </header>
 
         <main class="container">
-            <!-- Hero Section -->
+            <!-- Hero Header Section -->
             <section class="hero">
                 <div class="brand">
                     <div class="logo">
-                        <svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="18" rx="3"/><path d="m6 9 10 8 10-8"/></svg>
+                        <i class="fa-solid fa-paper-plane"></i>
                     </div>
                     <div>
                         <div class="brandline">
-                            <h1>Bulk Mail Sender</h1>
-                            <span class="badge">Direct 1-to-1 Inbox Engine</span>
+                            <h1>Secure Mail Console</h1>
+                            <span class="badge"><i class="fa-solid fa-inbox"></i> Primary Inbox Engine</span>
                         </div>
-                        <div class="subtitle">Cold email outreach tool for US &amp; Canada clients with Gmail 16-digit App Password</div>
+                        <div class="subtitle">Direct 1-to-1 cold outreach with automated anti-spam protection, rate pacing, and Google SMTP authentication</div>
                     </div>
                 </div>
                 <div class="timebox">
-                    <div class="time">◉ <strong>US East (NYC):</strong> <span id="nyc-time">09:46 AM</span></div>
-                    <span>|</span>
-                    <div class="time"><strong>US West (LA):</strong> <span id="la-time">06:46 AM</span></div>
-                    <div class="work"><span class="dot"></span>&nbsp; US Work Hours (Best Open Rates)</div>
+                    <div class="time">
+                        <i class="fa-regular fa-clock" style="color: #60a5fa;"></i>
+                        <strong>NYC:</strong> <span id="nyc-time">--:-- --</span>
+                    </div>
+                    <span class="divider">|</span>
+                    <div class="time">
+                        <strong>LA:</strong> <span id="la-time">--:-- --</span>
+                    </div>
+                    <div class="work"><span class="dot"></span> US Business Hours (High Open Rates)</div>
                 </div>
             </section>
 
-            <!-- Strategy Banner -->
+            <!-- Deliverability & Spam Protection Strategy Banner -->
             <section class="strategy">
                 <div class="strategy-left">
                     <div class="shield">
-                        <svg viewBox="0 0 32 32"><path d="M16 4 26 8v7c0 6.5-4.1 10.9-10 13-5.9-2.1-10-6.5-10-13V8z"/><path d="m11 16 3 3 7-7"/></svg>
+                        <i class="fa-solid fa-shield-cat"></i>
                     </div>
                     <div>
-                        <h2>100% Inbox Placement Strategy (USA &amp; Canada SEO Outreach) <span class="tag">INDIA TO USA/CA</span></h2>
-                        <p>Spam filter bypass karne ke liye ye 5 golden rules follow karein:</p>
+                        <h2>
+                            100% Primary Inbox Deliverability Guide
+                            <span class="tag">SPAM PROTECTION ACTIVE</span>
+                        </h2>
+                        <p>Follow these 5 simple best practices to keep your emails out of the Spam and Promotions folders:</p>
                     </div>
                 </div>
-                <button type="button" class="rules" id="rules-btn">5 Rules Dekhein&nbsp;⌄</button>
+                <button type="button" class="rules" id="rules-btn">
+                    <i class="fa-solid fa-list-check"></i> 5 Delivery Rules <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
+                </button>
             </section>
 
-            <!-- 5 Rules Collapsible Card -->
+            <!-- 5 Rules Collapsible Box -->
             <div id="rules-dropdown" class="rules-box hidden">
                 <div class="rules-grid">
                     <div class="rule-item">
                         <div class="rule-num">1</div>
                         <div class="rule-content">
-                            <strong>Daily Warmup Limit</strong>
-                            <p>Naye account se pehle hafte me 30-50 emails se start karein, sudden 500 emails mat bhejein.</p>
+                            <strong>Warmup & Daily Pace</strong>
+                            <p>For fresh Gmail accounts, start by sending 20–40 emails per day. Avoid blasting 500 emails on day one.</p>
                         </div>
                     </div>
                     <div class="rule-item">
                         <div class="rule-num">2</div>
                         <div class="rule-content">
                             <strong>Natural Subject Lines</strong>
-                            <p>"FREE", "$$$", "GUARANTEED" jaise spam words use na karein. Simple aur conversational rakhein.</p>
+                            <p>Avoid words like "FREE", "$$$", "ACT NOW" or all-caps. Keep it conversational like an email to a colleague.</p>
                         </div>
                     </div>
                     <div class="rule-item">
                         <div class="rule-num">3</div>
                         <div class="rule-content">
                             <strong>Clean Plain-Text Body</strong>
-                            <p>Bina heavy images/attachments ke 1-to-1 message Google Primary Inbox me 99% deliver hota hai.</p>
+                            <p>Minimal images and links ensure email algorithms deliver directly into the Primary tab instead of Promotions.</p>
                         </div>
                     </div>
                     <div class="rule-item">
                         <div class="rule-num">4</div>
                         <div class="rule-content">
-                            <strong>Target US Business Hours</strong>
-                            <p>NYC/LA ke morning 9:00 AM - 11:30 AM ke dauran bhejein jab clients actively emails check karte hain.</p>
+                            <strong>Recipient Work Hours</strong>
+                            <p>Send during business hours (8:30 AM – 11:30 AM recipient local time) when inboxes are actively checked.</p>
                         </div>
                     </div>
                     <div class="rule-item">
                         <div class="rule-num">5</div>
                         <div class="rule-content">
-                            <strong>Simple Opt-Out Line</strong>
-                            <p>Email ke end me "Reply STOP if not interested" likhne se Spam complaints zero ho jati hain.</p>
+                            <strong>One-Click Opt-Out Line</strong>
+                            <p>Including a polite "Reply STOP to unsubscribe" line keeps spam complaints at 0% and protects your domain.</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Main Dashboard Section -->
+            <!-- Main Dashboard Layout -->
             <section id="dashboard-section" class="dashboard">
-                <!-- LEFT COLUMN: Sender Details & Compose -->
+                <!-- LEFT COLUMN: Step 1 (Sender Info) & Step 2 (Message & Spam Checker) -->
                 <div class="card">
+                    <!-- Step 1: Sender Credentials -->
                     <div class="cardhead">
                         <div class="cardtitle">
-                            <div class="cardicon">
-                                <svg viewBox="0 0 24 24"><circle cx="7" cy="17" r="3"/><path d="M9.5 15 18 6.5a2.1 2.1 0 0 1 3 3L12.5 18"/><path d="m15 8 2 2"/></svg>
-                            </div>
+                            <div class="cardicon step-badge">1</div>
                             <div>
-                                <h3>Sender Details &amp; Gmail SMTP</h3>
-                                <p>Apna Gmail account aur 16-digit App Password enter karein</p>
+                                <h3>Step 1: Your Gmail Connection</h3>
+                                <p>Authenticate securely using your Google 16-character App Password</p>
                             </div>
                         </div>
-                        <span class="help" id="help-btn">16-digit Password<br>Kaise Banaye? ⌄</span>
+                        <span class="help" id="help-btn">
+                            <i class="fa-regular fa-circle-question"></i> How to get App Password?
+                        </span>
                     </div>
 
                     <!-- Password Guide Modal / Collapsible -->
                     <div id="password-guide" class="password-guide-box hidden">
                         <div class="guide-header">
-                            <strong><i class="fa-solid fa-key"></i> Gmail 16-Digit App Password Setup:</strong>
-                            <span id="close-guide" style="cursor:pointer;font-weight:bold;">✕</span>
+                            <strong><i class="fa-solid fa-key"></i> Quick 60-Second Setup Guide:</strong>
+                            <span id="close-guide" title="Close guide">✕</span>
                         </div>
                         <ol>
-                            <li>Google Account me jayein: <strong>myaccount.google.com</strong> &rarr; <strong>Security</strong></li>
-                            <li><strong>2-Step Verification</strong> ko ON karein.</li>
-                            <li>Search box me type karein <strong>"App Passwords"</strong>.</li>
-                            <li>App name me <strong>"Bulk Mail Sender"</strong> likh kar <em>Create</em> par click karein.</li>
-                            <li>Screen par dikhne wala 16-letter code copy karke neeche paste karein.</li>
+                            <li>Visit your Google Account: <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">myaccount.google.com/security</a></li>
+                            <li>Ensure <strong>2-Step Verification</strong> is enabled.</li>
+                            <li>In the top search box, search for <strong>"App passwords"</strong>.</li>
+                            <li>Type <strong>"Mail Console"</strong> as the app name and click <strong>Create</strong>.</li>
+                            <li>Copy the 16-character generated code and paste it in the field below.</li>
                         </ol>
                     </div>
 
                     <form id="compose-form">
                         <div class="formgrid">
                             <div class="field">
-                                <label for="sender-name">Sender Name <span>(Optional)</span></label>
-                                <input type="text" id="sender-name" placeholder="e.g. John from SEO">
-                                <div class="hint">Client ke inbox me ye naam show hoga</div>
+                                <label for="sender-name">
+                                    <i class="fa-regular fa-user" style="color:#60a5fa;"></i> Sender Name <span class="opt">(Optional)</span>
+                                </label>
+                                <input type="text" id="sender-name" placeholder="e.g. Alex from Outreach">
+                                <div class="hint">The friendly name your recipient sees</div>
                             </div>
                             <div class="field">
-                                <label for="dashboard-email">Sender Gmail Address <span class="req">*</span></label>
+                                <label for="dashboard-email">
+                                    <i class="fa-regular fa-envelope" style="color:#60a5fa;"></i> Gmail Address <span class="req">*</span>
+                                </label>
                                 <input type="email" id="dashboard-email" placeholder="yourname@gmail.com" required>
-                                <div class="hint">Jis Gmail id se mail bhejna hai</div>
+                                <div class="hint">The Gmail account sending the messages</div>
                             </div>
                             <div class="field">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                    <label for="dashboard-password" style="margin-bottom: 0;">16-Digit App Password <span class="req">*</span></label>
-                                    <span id="pw-char-count" style="font-size: 11px; color: #7b8492;">0/16 chars</span>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <label for="dashboard-password" style="margin-bottom: 0;">
+                                        <i class="fa-solid fa-lock" style="color:#60a5fa;"></i> App Password <span class="req">*</span>
+                                    </label>
+                                    <span id="pw-char-count" class="char-pill">0/16</span>
                                 </div>
                                 <div class="password-wrap">
                                     <input id="dashboard-password" type="password" maxlength="19" placeholder="•••• •••• •••• ••••" required>
-                                    <span class="eye" id="toggle-password"><i class="fa-regular fa-eye"></i></span>
+                                    <span class="eye" id="toggle-password" title="Toggle visibility"><i class="fa-regular fa-eye"></i></span>
                                 </div>
-                                <div class="hint">Google security se bana hua 16 akshar ka password</div>
+                                <div class="hint">16-letter password from Google Security</div>
                             </div>
                         </div>
 
-                        <!-- Email Subject & Templates Card Section -->
+                        <!-- Step 2: Email Message & Spam Analyzer -->
                         <div class="subject-section">
                             <div class="section-divider"></div>
                             
                             <div class="sub-head-row">
                                 <div class="sub-title-group">
-                                    <div class="cardicon subicon">
-                                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                                    </div>
+                                    <div class="cardicon step-badge">2</div>
                                     <div>
-                                        <h4 style="margin:0; font-size:16px; color:#182131;">Email Subject &amp; Body Message</h4>
-                                        <p style="margin:3px 0 0; font-size:12px; color:#727c8c;">Client ko bhejne wala message aur subject likhein</p>
+                                        <h4 style="margin:0; font-size:16px; color:#f1f5f9; font-weight:700;">Step 2: Email Message &amp; Spam Checker</h4>
+                                        <p style="margin:3px 0 0; font-size:12px; color:#94a3b8;">Write a clean, personalized cold email</p>
                                     </div>
                                 </div>
-                                <div class="score">
-                                    <i class="fa-solid fa-circle-check"></i>&nbsp; Inbox Score: 100/100 (Excellent)
+                                <div id="spam-score-pill" class="score score-excellent">
+                                    <i id="spam-score-icon" class="fa-solid fa-shield-check"></i>&nbsp;
+                                    <span id="spam-score-text">Inbox Safety: 100/100 (Safe)</span>
                                 </div>
                             </div>
 
                             <!-- Templates Selection -->
                             <div class="template">
-                                <div class="template-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:#1267d9;"></i> Proven SEO Outreach Templates (High USA/Canada Open Rate):</div>
+                                <div class="template-title">
+                                    <i class="fa-solid fa-wand-magic-sparkles" style="color:#60a5fa;"></i>
+                                    <span>Quick High-Converting Templates (1-Click Fill):</span>
+                                </div>
                                 <div class="template-buttons">
-                                    <button type="button" class="tmpl-btn" data-template="audit">SEO Quick Wins / Audit Pitch (High Inbox Rate)</button>
-                                    <button type="button" class="tmpl-btn" data-template="content">SEO Content &amp; Article Pitch (Conversational)</button>
-                                    <button type="button" class="tmpl-btn" data-template="broken">Content Update / Broken Link Suggestion</button>
+                                    <button type="button" class="tmpl-btn" data-template="audit">
+                                        <i class="fa-solid fa-chart-line"></i> Quick Audit / Website Pitch
+                                    </button>
+                                    <button type="button" class="tmpl-btn" data-template="content">
+                                        <i class="fa-solid fa-pen-nib"></i> Content &amp; Collaboration Pitch
+                                    </button>
+                                    <button type="button" class="tmpl-btn" data-template="partnership">
+                                        <i class="fa-solid fa-handshake"></i> Friendly Partnership Outreach
+                                    </button>
                                 </div>
                             </div>
 
-                            <div class="field" style="margin-top: 18px;">
-                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                                    <label for="subject" style="margin-bottom:0;">Subject Line <span class="req">*</span></label>
-                                    <span id="subject-char-hint" style="font-size:11px; color:#7b8492;">0 chars (Best: 20-50 chars)</span>
+                            <div class="field" style="margin-top: 16px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                    <label for="subject" style="margin-bottom:0;">
+                                        <i class="fa-solid fa-heading" style="color:#60a5fa;"></i> Subject Line <span class="req">*</span>
+                                    </label>
+                                    <span id="subject-char-hint" class="char-pill">0 chars (Ideal: 20-50)</span>
                                 </div>
-                                <input type="text" id="subject" placeholder="Quick question regarding {domain} SEO performance" required>
+                                <input type="text" id="subject" placeholder="Quick question regarding your project" required>
                             </div>
                         </div>
 
                         <div class="message field">
-                            <label for="message-body">Email Body Message <span class="req">*</span></label>
-                            <textarea id="message-body" placeholder="Client ko bhejne wala message yahan likhein..." required></textarea>
+                            <label for="message-body">
+                                <i class="fa-solid fa-align-left" style="color:#60a5fa;"></i> Email Body Message <span class="req">*</span>
+                            </label>
+                            <textarea id="message-body" placeholder="Hi {name},&#10;&#10;I was reviewing your website recently and noticed a quick improvement that could help you...&#10;&#10;Best regards,&#10;[Your Name]" required></textarea>
+                            <div class="hint">Tip: Use {name} or {domain} for personalized recipient replacement.</div>
                         </div>
 
-                        <!-- Cloudflare Turnstile -->
-                        <div class="turnstile">
-                            <span class="check"><i class="fa-solid fa-shield-halved" style="color:#1267d9; font-size:12px;"></i></span>
-                            <div style="flex:1;">
-                                <span style="font-weight:600; color:#354052; display:block;">Spam Protection — Cloudflare Turnstile verification</span>
-                                <span style="font-size:11px; color:#7b8492;">Complete bot verification before sending</span>
+                        <!-- Live Anti-Spam Alerts / Warnings -->
+                        <div id="spam-warning-box" class="spam-alert-box hidden">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <div class="spam-alert-content">
+                                <strong>Potential Spam Triggers Detected</strong>
+                                <span id="spam-warning-details">Avoid words that trigger filters.</span>
                             </div>
-                            <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-theme="light"></div>
+                        </div>
+
+                        <!-- Cloudflare Turnstile Verification -->
+                        <div class="turnstile">
+                            <div class="turnstile-info">
+                                <div class="check">
+                                    <i class="fa-solid fa-shield-halved" style="color:#60a5fa;"></i>
+                                </div>
+                                <div>
+                                    <span class="turnstile-title">Anti-Bot Verification</span>
+                                    <span class="turnstile-sub">Prevents automated abuse and protects delivery IP</span>
+                                </div>
+                            </div>
+                            <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-theme="dark"></div>
                         </div>
                     </form>
                 </div>
 
-                <!-- RIGHT COLUMN: Recipients & Progress -->
+                <!-- RIGHT COLUMN: Step 3 (Recipients & Safety Controls) & Progress Monitor -->
                 <div>
                     <!-- Recipients Card -->
                     <div class="card recipient-card">
                         <div class="cardhead">
                             <div class="cardtitle">
-                                <div class="cardicon">
-                                    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.2 2.2-5 5.5-5s5 1.8 5.5 5"/><circle cx="17.5" cy="9" r="2.2"/><path d="M16 14c2.8 0 4.4 1.5 4.8 4"/></svg>
-                                </div>
+                                <div class="cardicon step-badge">3</div>
                                 <div>
-                                    <h3>Recipients</h3>
-                                    <p>Paste emails (comma separated, new lines, or Excel copy)</p>
+                                    <h3>Step 3: Add Recipients &amp; Send</h3>
+                                    <p>Paste email list (one per line, comma separated, or Excel)</p>
                                 </div>
                             </div>
-                            <span class="counter" id="detected-count">0 found</span>
+                            <span class="counter" id="detected-count">0 emails found</span>
                         </div>
-                        <textarea class="recipient-box" id="recipients-input" placeholder="john@example.com&#10;jane@example.com&#10;client@usabusiness.com"></textarea>
+
+                        <textarea class="recipient-box" id="recipients-input" placeholder="alex@company.com&#10;sarah@startup.io&#10;contact@agency.com"></textarea>
+
                         <div id="email-validation-error" class="error-banner hidden">
                             <i class="fa-solid fa-circle-exclamation"></i>
-                            <span>Please enter valid recipient emails.</span>
+                            <span>Please enter at least one valid recipient email.</span>
+                        </div>
+
+                        <!-- Spam Protection Safeguards Controls -->
+                        <div class="safeguards-box">
+                            <div class="safeguards-header">
+                                <i class="fa-solid fa-shield-virus" style="color:#10b981;"></i>
+                                <span>Spam Protection Safeguards</span>
+                            </div>
+
+                            <label class="toggle-control">
+                                <input type="checkbox" id="safe-pacing-toggle" checked>
+                                <span class="toggle-slider"></span>
+                                <div class="toggle-label">
+                                    <strong>Human-Like Sending Pace (Safe Delay)</strong>
+                                    <small>Spaces sends automatically to prevent Google bot flags</small>
+                                </div>
+                            </label>
+
+                            <label class="toggle-control">
+                                <input type="checkbox" id="opt-out-toggle" checked>
+                                <span class="toggle-slider"></span>
+                                <div class="toggle-label">
+                                    <strong>Include CAN-SPAM Opt-Out Footer</strong>
+                                    <small>Adds friendly "Reply STOP to unsubscribe" line</small>
+                                </div>
+                            </label>
+
+                            <label class="toggle-control">
+                                <input type="checkbox" id="dedup-toggle" checked>
+                                <span class="toggle-slider"></span>
+                                <div class="toggle-label">
+                                    <strong>Auto-Remove Duplicates</strong>
+                                    <small>Prevents accidentally emailing the same contact twice</small>
+                                </div>
+                            </label>
                         </div>
                     </div>
 
@@ -268,11 +358,11 @@
                         <div class="cardhead">
                             <div class="cardtitle">
                                 <div class="cardicon">
-                                    <svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-8"/></svg>
+                                    <i class="fa-solid fa-chart-pie" style="color:#60a5fa;"></i>
                                 </div>
                                 <div>
                                     <h3>Progress Monitor</h3>
-                                    <p>Real-time sending progress</p>
+                                    <p>Live real-time delivery status</p>
                                 </div>
                             </div>
                         </div>
@@ -302,15 +392,15 @@
                         
                         <div class="status">
                             <i id="status-icon" class="fa-solid fa-circle text-muted" style="font-size: 8px;"></i>&nbsp;
-                            <span id="status-text">Ready to send</span>
+                            <span id="status-text">Ready to send safely</span>
                         </div>
                         
                         <div class="action-buttons">
                             <button type="button" id="send-btn" class="send">
-                                ➤&nbsp; Send All
+                                <i class="fa-solid fa-paper-plane"></i> Send All Emails Safely
                             </button>
                             <button type="button" id="stop-btn" class="stop hidden">
-                                ⏹&nbsp; Stop Sending
+                                <i class="fa-solid fa-circle-stop"></i> Stop Sending
                             </button>
                         </div>
                     </div>
@@ -322,112 +412,6 @@
     <!-- Cloudflare Turnstile -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script src="script.js"></script>
-    <!-- Live Time & Interactive Helpers -->
-    <script>
-        // Update Live US Time Clocks
-        function updateUSTimes() {
-            try {
-                const now = new Date();
-                const nyOptions = { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: true };
-                const laOptions = { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit', hour12: true };
-                const nycEl = document.getElementById('nyc-time');
-                const laEl = document.getElementById('la-time');
-                if (nycEl) nycEl.textContent = new Intl.DateTimeFormat('en-US', nyOptions).format(now);
-                if (laEl) laEl.textContent = new Intl.DateTimeFormat('en-US', laOptions).format(now);
-            } catch(e) {}
-        }
-        updateUSTimes();
-        setInterval(updateUSTimes, 30000);
-
-        // Toggle 5 Golden Rules Banner
-        const rulesBtn = document.getElementById('rules-btn');
-        const rulesDropdown = document.getElementById('rules-dropdown');
-        if (rulesBtn && rulesDropdown) {
-            rulesBtn.addEventListener('click', () => {
-                rulesDropdown.classList.toggle('hidden');
-            });
-        }
-
-        // Toggle 16-Digit Password Help Guide
-        const helpBtn = document.getElementById('help-btn');
-        const passwordGuide = document.getElementById('password-guide');
-        const closeGuide = document.getElementById('close-guide');
-        if (helpBtn && passwordGuide) {
-            helpBtn.addEventListener('click', () => {
-                passwordGuide.classList.toggle('hidden');
-            });
-        }
-        if (closeGuide && passwordGuide) {
-            closeGuide.addEventListener('click', () => {
-                passwordGuide.classList.add('hidden');
-            });
-        }
-
-        // App Password Char Counter
-        const pwInput = document.getElementById('dashboard-password');
-        const pwCharCount = document.getElementById('pw-char-count');
-        if (pwInput && pwCharCount) {
-            pwInput.addEventListener('input', () => {
-                const cleaned = pwInput.value.replace(/\s+/g, '');
-                pwCharCount.textContent = `${cleaned.length}/16 chars`;
-                if (cleaned.length === 16) {
-                    pwCharCount.style.color = '#15ad73';
-                    pwCharCount.style.fontWeight = 'bold';
-                } else {
-                    pwCharCount.style.color = '#7b8492';
-                    pwCharCount.style.fontWeight = 'normal';
-                }
-            });
-        }
-
-        // Subject Char Counter
-        const subjectInput = document.getElementById('subject');
-        const subjectCharHint = document.getElementById('subject-char-hint');
-        if (subjectInput && subjectCharHint) {
-            subjectInput.addEventListener('input', () => {
-                const len = subjectInput.value.length;
-                subjectCharHint.textContent = `${len} chars (Best: 20-50 chars)`;
-                if (len >= 20 && len <= 50) {
-                    subjectCharHint.style.color = '#15ad73';
-                } else {
-                    subjectCharHint.style.color = '#7b8492';
-                }
-            });
-        }
-
-        // Templates Auto-Fill
-        const templates = {
-            audit: {
-                subject: "Quick question regarding {domain} SEO performance",
-                body: "Hi {name},\n\nI was reviewing your website recently and noticed a few quick technical SEO improvements that could significantly increase your organic rankings in Google.\n\nI put together a short 2-minute video breakdown of what is holding your site back from outranking your top local competitors.\n\nWould you be open to seeing that breakdown? No charge or commitment at all.\n\nBest regards,\n[Your Name]\n\n--\nReply STOP if you do not wish to receive future updates."
-            },
-            content: {
-                subject: "Ideas for your blog / content strategy on {domain}",
-                body: "Hello {name},\n\nHope your week is going well!\n\nI have been following your company's recent updates and put together 3 fresh article ideas targeted specifically at keywords your buyers are actively searching for right now.\n\nIf you are interested, I would love to send over the outline and keyword volume data for your marketing team to review.\n\nShould I send it over to this email?\n\nWarm regards,\n[Your Name]\n\n--\nReply STOP to opt out."
-            },
-            broken: {
-                subject: "Found a broken resource on your site",
-                body: "Hi {name},\n\nI was doing some research on industry best practices and came across your helpful guide.\n\nI noticed that one of the external links in that article is currently returning a 404 error page.\n\nWe recently published a comprehensive, up-to-date replacement guide on that exact topic here: [Link]\n\nThought you might want to update the link to keep the resource fresh for your readers!\n\nBest,\n[Your Name]\n\n--\nReply STOP to unsubscribe."
-            }
-        };
-
-        document.querySelectorAll('.tmpl-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const tmpl = templates[btn.dataset.template];
-                if (tmpl) {
-                    const subj = document.getElementById('subject');
-                    const body = document.getElementById('message-body');
-                    if (subj) {
-                        subj.value = tmpl.subject;
-                        subj.dispatchEvent(new Event('input'));
-                    }
-                    if (body) {
-                        body.value = tmpl.body;
-                    }
-                }
-            });
-        });
-    </script>
 </body>
 
 </html>
