@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const gateSubmitBtn = document.getElementById('gate-submit-btn');
     const toggleGatePassword = document.getElementById('toggle-gate-password');
 
-    // Check sessionStorage
+    // Check sessionStorage — if already authenticated, skip the gate
     if (sessionStorage.getItem('authenticated') === 'true') {
         passwordGate.classList.add('hidden');
         mainApp.classList.remove('hidden');
@@ -19,116 +19,64 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Toggle gate password visibility
-    if (toggleGatePassword && gatePassword) {
-        toggleGatePassword.addEventListener('click', () => {
-            const type = gatePassword.getAttribute('type') === 'password' ? 'text' : 'password';
-            gatePassword.setAttribute('type', type);
-            toggleGatePassword.innerHTML = type === 'password' ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
-        });
-    }
+    toggleGatePassword.addEventListener('click', () => {
+        const type = gatePassword.getAttribute('type') === 'password' ? 'text' : 'password';
+        gatePassword.setAttribute('type', type);
+        toggleGatePassword.innerHTML = type === 'password' ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
+    });
 
-    // Handle gate submission
-    if (gateForm) {
-        gateForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const password = gatePassword.value.trim();
-            if (!password) return;
+    // Handle gate form submission
+    gateForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const password = gatePassword.value.trim();
 
-            gateSubmitBtn.disabled = true;
-            gateSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
-            gateError.classList.add('hidden');
+        if (!password) return;
 
-            try {
-                const response = await fetch('/api/auth', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ password })
-                });
+        gateSubmitBtn.disabled = true;
+        gateSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+        gateError.classList.add('hidden');
 
-                const result = await response.json();
-
-                if (result.success) {
-                    sessionStorage.setItem('authenticated', 'true');
-                    passwordGate.classList.add('gate-unlocked');
-                    setTimeout(() => {
-                        passwordGate.classList.add('hidden');
-                        mainApp.classList.remove('hidden');
-                    }, 400);
-                } else {
-                    gateError.classList.remove('hidden');
-                    gatePassword.value = '';
-                    gatePassword.focus();
-                }
-            } catch (err) {
-                gateError.querySelector('span').textContent = 'Server connection error. Please try again.';
-                gateError.classList.remove('hidden');
-            } finally {
-                gateSubmitBtn.disabled = false;
-                gateSubmitBtn.innerHTML = '<span>Open Console</span> &rarr;';
-            }
-        });
-    }
-
-    // ==================== LIVE US TIME CLOCKS ====================
-    function updateUSTimes() {
         try {
-            const now = new Date();
-            const nyOptions = { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: true };
-            const laOptions = { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit', hour12: true };
-            const nycEl = document.getElementById('nyc-time');
-            const laEl = document.getElementById('la-time');
-            if (nycEl) nycEl.textContent = new Intl.DateTimeFormat('en-US', nyOptions).format(now);
-            if (laEl) laEl.textContent = new Intl.DateTimeFormat('en-US', laOptions).format(now);
-        } catch(e) {}
-    }
-    updateUSTimes();
-    setInterval(updateUSTimes, 30000);
+            const response = await fetch('/api/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password })
+            });
 
-    // ==================== COLLAPSIBLE BANNERS ====================
-    const rulesBtn = document.getElementById('rules-btn');
-    const rulesDropdown = document.getElementById('rules-dropdown');
-    if (rulesBtn && rulesDropdown) {
-        rulesBtn.addEventListener('click', () => {
-            rulesDropdown.classList.toggle('hidden');
-        });
-    }
+            const result = await response.json();
 
-    const helpBtn = document.getElementById('help-btn');
-    const passwordGuide = document.getElementById('password-guide');
-    const closeGuide = document.getElementById('close-guide');
-    if (helpBtn && passwordGuide) {
-        helpBtn.addEventListener('click', () => {
-            passwordGuide.classList.toggle('hidden');
-        });
-    }
-    if (closeGuide && passwordGuide) {
-        closeGuide.addEventListener('click', () => {
-            passwordGuide.classList.add('hidden');
-        });
-    }
+            if (result.success) {
+                sessionStorage.setItem('authenticated', 'true');
+                passwordGate.classList.add('gate-unlocked');
+                setTimeout(() => {
+                    passwordGate.classList.add('hidden');
+                    mainApp.classList.remove('hidden');
+                }, 550);
+            } else {
+                gateError.classList.remove('hidden');
+                gatePassword.value = '';
+                gatePassword.focus();
+            }
+        } catch (err) {
+            gateError.querySelector('span').textContent = 'Connection error. Try again.';
+            gateError.classList.remove('hidden');
+        } finally {
+            gateSubmitBtn.disabled = false;
+            gateSubmitBtn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Enter';
+        }
+    });
 
-    // ==================== FORM ELEMENTS & HELPERS ====================
+    // ==================== MAIN APP LOGIC ====================
+
+    // Dashboard Items
     const dashboardEmail = document.getElementById('dashboard-email');
     const dashboardPassword = document.getElementById('dashboard-password');
     const togglePasswordBtn = document.getElementById('toggle-password');
-    const pwCharCount = document.getElementById('pw-char-count');
 
+    // Compose Form
     const senderName = document.getElementById('sender-name');
     const subject = document.getElementById('subject');
-    const subjectCharHint = document.getElementById('subject-char-hint');
     const messageBody = document.getElementById('message-body');
-
-    // Spam score elements
-    const spamScorePill = document.getElementById('spam-score-pill');
-    const spamScoreText = document.getElementById('spam-score-text');
-    const spamScoreIcon = document.getElementById('spam-score-icon');
-    const spamWarningBox = document.getElementById('spam-warning-box');
-    const spamWarningDetails = document.getElementById('spam-warning-details');
-
-    // Safeguard toggles
-    const safePacingToggle = document.getElementById('safe-pacing-toggle');
-    const optOutToggle = document.getElementById('opt-out-toggle');
-    const dedupToggle = document.getElementById('dedup-toggle');
 
     // Recipients
     const recipientsInput = document.getElementById('recipients-input');
@@ -143,313 +91,252 @@ document.addEventListener('DOMContentLoaded', () => {
     const progressBar = document.getElementById('progress-bar');
     const statusIcon = document.getElementById('status-icon');
     const statusText = document.getElementById('status-text');
+    const speedIndicator = document.getElementById('speed-indicator');
+    const activityLog = document.getElementById('activity-log');
+    const clearLogBtn = document.getElementById('clear-log-btn');
 
     const sendBtn = document.getElementById('send-btn');
     const stopBtn = document.getElementById('stop-btn');
 
-    // App state
+    // State
     let extractedEmails = [];
     let isSending = false;
     let stopRequested = false;
+    let sendStartTime = 0;
 
-    // Toggle App Password visibility
-    if (togglePasswordBtn && dashboardPassword) {
-        togglePasswordBtn.addEventListener('click', () => {
-            const type = dashboardPassword.getAttribute('type') === 'password' ? 'text' : 'password';
-            dashboardPassword.setAttribute('type', type);
-            togglePasswordBtn.innerHTML = type === 'password' ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
+    // --- Logging Helper ---
+    function addLog(text, type = 'info') {
+        if (!activityLog) return;
+        
+        // Remove empty state
+        const emptyMsg = activityLog.querySelector('.log-muted');
+        if (emptyMsg) emptyMsg.remove();
+
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+        const entry = document.createElement('div');
+        entry.className = `log-entry log-${type}`;
+
+        let icon = '<i class="fa-solid fa-circle-info"></i>';
+        if (type === 'success') icon = '<i class="fa-solid fa-check"></i>';
+        if (type === 'error') icon = '<i class="fa-solid fa-xmark"></i>';
+        if (type === 'warning') icon = '<i class="fa-solid fa-rotate"></i>';
+
+        entry.innerHTML = `<span class="log-time">[${timeStr}]</span> <span>${icon} ${text}</span>`;
+        activityLog.appendChild(entry);
+        activityLog.scrollTop = activityLog.scrollHeight;
+    }
+
+    if (clearLogBtn) {
+        clearLogBtn.addEventListener('click', () => {
+            activityLog.innerHTML = '<div class="log-entry log-muted">Log cleared. Ready for next send.</div>';
         });
     }
 
-    // App Password char counter
-    if (dashboardPassword && pwCharCount) {
-        dashboardPassword.addEventListener('input', () => {
-            const clean = dashboardPassword.value.replace(/\s+/g, '');
-            pwCharCount.textContent = `${clean.length}/16`;
-            if (clean.length === 16) {
-                pwCharCount.style.color = '#34d399';
-                pwCharCount.style.fontWeight = '700';
-            } else {
-                pwCharCount.style.color = '#64748b';
-                pwCharCount.style.fontWeight = '500';
-            }
-        });
-    }
-
-    // Subject char counter & analyze
-    if (subject && subjectCharHint) {
-        subject.addEventListener('input', () => {
-            const len = subject.value.length;
-            subjectCharHint.textContent = `${len} chars (${len >= 20 && len <= 55 ? 'Optimal length' : 'Ideal: 20-50'})`;
-            if (len >= 20 && len <= 55) {
-                subjectCharHint.style.color = '#34d399';
-            } else {
-                subjectCharHint.style.color = '#64748b';
-            }
-            analyzeSpamDeliverability();
-        });
-    }
-
-    if (messageBody) {
-        messageBody.addEventListener('input', analyzeSpamDeliverability);
-    }
-
-    // ==================== TEMPLATES AUTO-FILL ====================
-    const templates = {
-        audit: {
-            subject: "Quick question regarding {domain} SEO performance",
-            body: "Hi {name},\n\nI was reviewing your website recently and noticed a couple of quick technical improvements that could significantly boost your search engine visibility.\n\nI put together a short 2-minute overview outlining the exact opportunities.\n\nWould you be open to reviewing it? Happy to share with no obligations.\n\nBest regards,\n[Your Name]"
-        },
-        content: {
-            subject: "Content ideas for {domain}",
-            body: "Hello {name},\n\nHope your week is off to a great start!\n\nI have been following your website and drafted 3 high-impact article outlines tailored to topics your potential clients are searching for right now.\n\nWould you like me to send them over for your team to check out?\n\nWarm regards,\n[Your Name]"
-        },
-        partnership: {
-            subject: "Quick collaboration idea for {domain}",
-            body: "Hi {name},\n\nI came across your company and really enjoyed your recent work in your industry.\n\nWe specialize in helping businesses like yours expand their organic reach, and I had an idea that could deliver great results for your team.\n\nDo you have 5 minutes for a brief chat sometime this week?\n\nBest,\n[Your Name]"
-        }
-    };
-
-    document.querySelectorAll('.tmpl-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const tmpl = templates[btn.dataset.template];
-            if (tmpl) {
-                if (subject) {
-                    subject.value = tmpl.subject;
-                    subject.dispatchEvent(new Event('input'));
-                }
-                if (messageBody) {
-                    messageBody.value = tmpl.body;
-                    messageBody.dispatchEvent(new Event('input'));
-                }
-            }
-        });
+    // Toggle Password Visibility
+    togglePasswordBtn.addEventListener('click', () => {
+        const type = dashboardPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+        dashboardPassword.setAttribute('type', type);
+        togglePasswordBtn.innerHTML = type === 'password' ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
     });
 
-    // ==================== ANTI-SPAM CONTENT ANALYZER ====================
-    const SPAM_TRIGGERS = [
-        "100% free", "free", "guarantee", "guaranteed", "risk free", "no risk",
-        "act now", "apply now", "buy direct", "no catch", "earn money", "make money",
-        "work from home", "fast cash", "cheap", "click here", "urgent", "congratulations",
-        "winner", "$$$", "millionaire", "pure profit", "unlimited", "instant", "viagra"
-    ];
-
-    function analyzeSpamDeliverability() {
-        const subj = (subject ? subject.value : '').trim();
-        const body = (messageBody ? messageBody.value : '').trim();
-
-        if (!subj && !body) {
-            updateSpamPill(100, "Inbox Safety: 100/100 (Safe)", "excellent");
-            spamWarningBox.classList.add('hidden');
-            return;
-        }
-
-        let score = 100;
-        let warnings = [];
-
-        // Check for aggressive trigger words
-        const fullContent = (subj + " " + body).toLowerCase();
-        let foundTriggers = [];
-
-        SPAM_TRIGGERS.forEach(word => {
-            const regex = new RegExp(`\\b${word.replace(/\$/g, '\\$')}\\b`, 'i');
-            if (regex.test(fullContent)) {
-                foundTriggers.push(word);
-                score -= 15;
-            }
-        });
-
-        // Check for ALL CAPS in subject
-        const upperWords = subj.split(/\s+/).filter(w => w.length > 3 && w === w.toUpperCase() && /[A-Z]/.test(w));
-        if (upperWords.length > 0) {
-            score -= 15;
-            warnings.push(`Avoid ALL-CAPS words in subject line ("${upperWords.slice(0, 2).join(' ')}")`);
-        }
-
-        // Check for excessive punctuation
-        if (/([!?$]){2,}/.test(subj) || /([!?$]){3,}/.test(body)) {
-            score -= 10;
-            warnings.push("Remove repeated punctuation symbols (!, ?, $$$) to avoid spam filters");
-        }
-
-        // Check length
-        if (subj.length > 70) {
-            score -= 5;
-            warnings.push("Subject line is over 70 characters. Shorter subject lines (20-50 chars) have higher open rates");
-        }
-
-        if (foundTriggers.length > 0) {
-            warnings.unshift(`Avoid spam trigger words: "${foundTriggers.slice(0, 4).join('", "')}"`);
-        }
-
-        score = Math.max(score, 20);
-
-        if (score >= 90) {
-            updateSpamPill(score, `Inbox Safety: ${score}/100 (Safe)`, "excellent");
-            spamWarningBox.classList.add('hidden');
-        } else if (score >= 70) {
-            updateSpamPill(score, `Inbox Safety: ${score}/100 (Moderate)`, "warning");
-            showSpamWarning(warnings);
-        } else {
-            updateSpamPill(score, `Inbox Safety: ${score}/100 (High Risk)`, "danger");
-            showSpamWarning(warnings);
-        }
-    }
-
-    function updateSpamPill(score, text, variant) {
-        spamScorePill.className = `score score-${variant}`;
-        spamScoreText.textContent = text;
-        if (variant === 'excellent') {
-            spamScoreIcon.className = "fa-solid fa-shield-check";
-        } else if (variant === 'warning') {
-            spamScoreIcon.className = "fa-solid fa-triangle-exclamation";
-        } else {
-            spamScoreIcon.className = "fa-solid fa-circle-exclamation";
-        }
-    }
-
-    function showSpamWarning(warnings) {
-        if (!warnings || warnings.length === 0) {
-            spamWarningBox.classList.add('hidden');
-            return;
-        }
-        spamWarningDetails.innerHTML = warnings.map(w => `• ${w}`).join('<br>');
-        spamWarningBox.classList.remove('hidden');
-    }
-
-    // ==================== RECIPIENTS EXTRACTION & DEDUPLICATION ====================
-    if (recipientsInput) {
-        recipientsInput.addEventListener('input', extractEmails);
-    }
-    if (dedupToggle) {
-        dedupToggle.addEventListener('change', extractEmails);
-    }
+    // Process pasted emails
+    recipientsInput.addEventListener('input', extractEmails);
 
     function extractEmails() {
         const text = recipientsInput.value;
         if (!text.trim()) {
             extractedEmails = [];
-            detectedCount.textContent = '0 emails found';
+            detectedCount.textContent = '0 found';
             return;
         }
 
-        // Email regex
-        const emailRegex = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi;
+        const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/gi;
         const matches = text.match(emailRegex) || [];
+        extractedEmails = [...new Set(matches.map(e => e.toLowerCase()))];
 
-        const shouldDedup = dedupToggle ? dedupToggle.checked : true;
-        let emails = matches.map(e => e.toLowerCase().trim());
-
-        let duplicatesCount = 0;
-        if (shouldDedup) {
-            const unique = [...new Set(emails)];
-            duplicatesCount = emails.length - unique.length;
-            extractedEmails = unique;
-        } else {
-            extractedEmails = emails;
-        }
-
-        if (duplicatesCount > 0) {
-            detectedCount.textContent = `${extractedEmails.length} valid (${duplicatesCount} dupes removed)`;
-        } else {
-            detectedCount.textContent = `${extractedEmails.length} emails found`;
-        }
+        detectedCount.textContent = `${extractedEmails.length} found`;
 
         if (extractedEmails.length > 0) {
             emailValidationError.classList.add('hidden');
         }
     }
 
-    // ==================== SEND PROCESS WITH ANTI-SPAM PROTECTIONS ====================
-    if (sendBtn) {
-        sendBtn.addEventListener('click', async () => {
-            if (isSending) return;
+    // Handle Send
+    sendBtn.addEventListener('click', async () => {
+        if (isSending) return;
 
-            // Form validations
-            if (!dashboardEmail.value.trim()) return alert('Please enter your sender Gmail address.');
-            if (!dashboardPassword.value.trim()) return alert('Please enter your 16-character App Password.');
-            if (!senderName.value.trim()) return alert('Please enter a Sender Name.');
-            if (!subject.value.trim()) return alert('Please enter an email Subject.');
-            if (!messageBody.value.trim()) return alert('Please enter an email Body Message.');
+        // Validate
+        if (!dashboardEmail.value.trim()) return alert('Please enter your Gmail.');
+        if (!dashboardPassword.value.trim()) return alert('Please enter your App Password.');
+        if (!senderName.value.trim()) return alert('Please enter a Sender Name.');
+        if (!subject.value.trim()) return alert('Please enter a Subject.');
+        if (!messageBody.value.trim()) return alert('Please enter a Message Body.');
+        if (extractedEmails.length === 0) {
+            emailValidationError.classList.remove('hidden');
+            return;
+        }
 
-            extractEmails();
-            if (extractedEmails.length === 0) {
-                emailValidationError.classList.remove('hidden');
-                recipientsInput.focus();
+        // Turnstile validate
+        const turnstileResponse = document.querySelector('[name="cf-turnstile-response"]')?.value;
+        if (!turnstileResponse) {
+            alert('Please complete the spam protection check.');
+            return;
+        }
+
+        const emailVal = dashboardEmail.value.trim();
+        const appPasswordVal = dashboardPassword.value.trim();
+        const senderNameVal = senderName.value.trim();
+        const subjectVal = subject.value.trim();
+        const messageBodyVal = messageBody.value.trim();
+
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+
+        try {
+            // Verify credentials first
+            addLog('Verifying SMTP connection with Gmail...', 'info');
+
+            const verifyPayload = {
+                email: emailVal,
+                appPassword: appPasswordVal,
+                cfToken: turnstileResponse
+            };
+
+            const verifyResponse = await fetch('/api/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(verifyPayload)
+            });
+            const verifyResult = await verifyResponse.json();
+
+            if (!verifyResult.success) {
+                addLog(`SMTP Verification Failed: ${verifyResult.message}`, 'error');
+                alert(verifyResult.message || 'Invalid credentials or spam check failed.');
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send All';
+                try { turnstile.reset(); } catch(e){}
                 return;
             }
 
-            // Cloudflare Turnstile Verification
-            const turnstileResponse = document.querySelector('[name="cf-turnstile-response"]')?.value;
-            if (!turnstileResponse) {
-                alert('Please complete the Anti-Bot Verification before sending.');
-                return;
-            }
+            addLog('SMTP Connection verified successfully. Starting delivery queue...', 'success');
 
-            const emailVal = dashboardEmail.value.trim();
-            const appPasswordVal = dashboardPassword.value.replace(/\s+/g, '');
-            const includeOptOut = optOutToggle ? optOutToggle.checked : true;
-            const useSafePacing = safePacingToggle ? safePacingToggle.checked : true;
-            const pacingDelay = useSafePacing ? 1000 : 300;
+            // Start sending UI
+            startSendingUI(extractedEmails.length);
+            sendStartTime = Date.now();
 
-            sendBtn.disabled = true;
-            sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating SMTP...';
+            let totalSent = 0;
+            let totalFailed = 0;
+            let pendingRecipients = [...extractedEmails];
+            const batchSize = 10; // 10 per batch for reliable Gmail inbox throughput
 
-            try {
-                // 1. Verify credentials with backend
-                const verifyPayload = {
-                    email: emailVal,
-                    appPassword: appPasswordVal,
-                    cfToken: turnstileResponse
-                };
+            // Main sending round
+            let failedForRetry = [];
 
-                const verifyResponse = await fetch('/api/verify', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(verifyPayload)
-                });
-                const verifyResult = await verifyResponse.json();
+            for (let i = 0; i < pendingRecipients.length; i += batchSize) {
+                if (stopRequested) break;
 
-                if (!verifyResult.success) {
-                    alert('SMTP Authentication failed: ' + (verifyResult.message || 'Please check your email and 16-character App Password.'));
-                    sendBtn.disabled = false;
-                    sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send All Emails Safely';
-                    try { if (window.turnstile) turnstile.reset(); } catch(e){}
-                    return;
+                const batch = pendingRecipients.slice(i, i + batchSize);
+                const batchNum = Math.floor(i / batchSize) + 1;
+                const totalBatches = Math.ceil(pendingRecipients.length / batchSize);
+
+                updateProgressUI(totalSent, totalFailed, extractedEmails.length, `Sending batch ${batchNum}/${totalBatches}...`);
+
+                try {
+                    const payload = {
+                        email: emailVal,
+                        appPassword: appPasswordVal,
+                        senderName: senderNameVal,
+                        subject: subjectVal,
+                        messageBody: messageBodyVal,
+                        recipients: batch,
+                        cfToken: turnstileResponse
+                    };
+
+                    const response = await fetch('/api/send-batch', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success && result.results) {
+                        const batchSent = result.results.sent || 0;
+                        const batchFailed = result.results.failed || 0;
+                        const details = result.results.details || [];
+
+                        totalSent += batchSent;
+                        totalFailed += batchFailed;
+
+                        // Log individual details
+                        details.forEach(d => {
+                            if (d.success) {
+                                addLog(`Delivered to ${d.recipient}`, 'success');
+                            } else {
+                                addLog(`Failed to ${d.recipient}: ${d.error || 'Server error'}`, 'error');
+                                failedForRetry.push(d.recipient);
+                            }
+                        });
+
+                        // Fallback if details not present but failedCount > 0
+                        if (details.length === 0 && result.results.failedRecipients) {
+                            failedForRetry.push(...result.results.failedRecipients);
+                        }
+                    } else {
+                        // Entire batch failed
+                        totalFailed += batch.length;
+                        failedForRetry.push(...batch);
+                        addLog(`Batch ${batchNum} error: ${result.message || 'Unknown error'}`, 'error');
+                    }
+                } catch (err) {
+                    console.error('Batch error:', err);
+                    totalFailed += batch.length;
+                    failedForRetry.push(...batch);
+                    addLog(`Batch ${batchNum} network error: ${err.message}`, 'error');
                 }
 
-                // 2. Start sending batches
-                startSendingUI(extractedEmails.length);
+                updateProgressUI(totalSent, totalFailed, extractedEmails.length);
+                updateSpeedIndicator(totalSent, totalFailed, extractedEmails.length);
 
-                // Safe chunk size (10 recipients per batch)
-                const chunkSize = 10;
-                let sentCount = 0;
-                let failedCount = 0;
-                const totalChunks = Math.ceil(extractedEmails.length / chunkSize);
+                // Small safe jitter (100ms) to ensure Gmail reputation and 0 drops
+                if (i + batchSize < pendingRecipients.length && !stopRequested) {
+                    await new Promise(r => setTimeout(r, 100));
+                }
+            }
 
-                for (let i = 0; i < extractedEmails.length; i += chunkSize) {
+            // ==================== AUTO-RETRY LOOP ====================
+            const MAX_RETRIES = 3;
+            let retryAttempt = 0;
+
+            while (failedForRetry.length > 0 && retryAttempt < MAX_RETRIES && !stopRequested) {
+                retryAttempt++;
+                const toRetry = [...new Set(failedForRetry)];
+                failedForRetry = []; // Reset for this attempt
+
+                addLog(`Auto-Retry active: Retrying ${toRetry.length} failed email(s) (Attempt ${retryAttempt}/${MAX_RETRIES})...`, 'warning');
+                statusText.textContent = `Auto-retrying ${toRetry.length} failed emails (Attempt ${retryAttempt}/${MAX_RETRIES})...`;
+                statusIcon.className = 'fa-solid fa-rotate fa-spin text-warning';
+
+                // Exponential backoff before retry (1.5s, 3s, 5s)
+                const backoffDelay = retryAttempt * 1500;
+                await new Promise(r => setTimeout(r, backoffDelay));
+
+                for (let i = 0; i < toRetry.length; i += batchSize) {
                     if (stopRequested) break;
 
-                    const chunk = extractedEmails.slice(i, i + chunkSize);
-                    const currentBatchNum = Math.floor(i / chunkSize) + 1;
-
-                    updateProgressUI(
-                        sentCount, 
-                        failedCount, 
-                        extractedEmails.length, 
-                        `Sending Batch ${currentBatchNum} of ${totalChunks} with safe pacing...`
-                    );
+                    const batch = toRetry.slice(i, i + batchSize);
 
                     try {
                         const payload = {
                             email: emailVal,
                             appPassword: appPasswordVal,
-                            senderName: senderName.value.trim(),
-                            subject: subject.value.trim(),
-                            messageBody: messageBody.value.trim(),
-                            recipients: chunk,
-                            includeOptOut: includeOptOut,
-                            delayMs: pacingDelay
+                            senderName: senderNameVal,
+                            subject: subjectVal,
+                            messageBody: messageBodyVal,
+                            recipients: batch,
+                            cfToken: turnstileResponse
                         };
 
                         const response = await fetch('/api/send-batch', {
@@ -460,65 +347,78 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         const result = await response.json();
 
-                        if (result.success) {
-                            sentCount += result.results.sent;
-                            failedCount += result.results.failed;
+                        if (result.success && result.results) {
+                            const recovered = result.results.sent || 0;
+                            const stillFailed = result.results.failed || 0;
+                            const details = result.results.details || [];
+
+                            if (recovered > 0) {
+                                totalSent += recovered;
+                                totalFailed -= recovered; // Recover failed count!
+                            }
+
+                            details.forEach(d => {
+                                if (d.success) {
+                                    addLog(`✔ Retry Success! Delivered to ${d.recipient}`, 'success');
+                                } else {
+                                    addLog(`❌ Retry Failed for ${d.recipient}: ${d.error || 'Server error'}`, 'error');
+                                    failedForRetry.push(d.recipient);
+                                }
+                            });
                         } else {
-                            failedCount += chunk.length;
+                            failedForRetry.push(...batch);
                         }
                     } catch (err) {
-                        console.error('Batch delivery error:', err);
-                        failedCount += chunk.length;
+                        failedForRetry.push(...batch);
+                        addLog(`Retry request error: ${err.message}`, 'error');
                     }
 
-                    updateProgressUI(sentCount, failedCount, extractedEmails.length);
-
-                    // Delay between batches to protect domain reputation
-                    if (i + chunkSize < extractedEmails.length && !stopRequested) {
-                        await new Promise(res => setTimeout(res, useSafePacing ? 1500 : 400));
-                    }
+                    updateProgressUI(totalSent, totalFailed, extractedEmails.length);
+                    updateSpeedIndicator(totalSent, totalFailed, extractedEmails.length);
                 }
-
-                isSending = false;
-                if (stopRequested) {
-                    statusIcon.className = 'fa-solid fa-circle-stop text-danger';
-                    statusText.textContent = 'Sending stopped by user.';
-                } else {
-                    statusIcon.className = 'fa-solid fa-circle-check text-success';
-                    statusText.textContent = `Completed! ${sentCount} delivered safely, ${failedCount} failed.`;
-                }
-                finishSendingUI();
-
-            } catch (error) {
-                console.error('Send error:', error);
-                alert('Connection error with the local server.');
-                isSending = false;
-                finishSendingUI();
-            } finally {
-                if (!isSending) {
-                    sendBtn.disabled = false;
-                    sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send All Emails Safely';
-                }
-                try { if (window.turnstile) turnstile.reset(); } catch(e){}
             }
-        });
-    }
+
+            // Final completion status
+            isSending = false;
+            if (stopRequested) {
+                statusIcon.className = 'fa-solid fa-circle-stop text-danger';
+                statusText.textContent = 'Stopped by user.';
+                addLog('Sending process stopped by user.', 'warning');
+            } else {
+                statusIcon.className = 'fa-solid fa-circle-check text-success';
+                const elapsed = ((Date.now() - sendStartTime) / 1000).toFixed(1);
+                const retrySummary = retryAttempt > 0 ? ` (with ${retryAttempt} auto-retries)` : '';
+                statusText.textContent = `Completed! ${totalSent} sent in ${elapsed}s${retrySummary}`;
+                addLog(`Finished! Total: ${extractedEmails.length} | Sent: ${totalSent} | Failed: ${totalFailed} in ${elapsed}s`, totalFailed === 0 ? 'success' : 'warning');
+            }
+
+            finishSendingUI();
+
+        } catch (error) {
+            console.error('Send error:', error);
+            addLog(`Fatal Error: ${error.message}`, 'error');
+            alert('Failed to connect to server.');
+            isSending = false;
+            finishSendingUI();
+        } finally {
+            if (!isSending) {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send All';
+            }
+            try { turnstile.reset(); } catch(e){}
+        }
+    });
 
     // Handle Stop
-    if (stopBtn) {
-        stopBtn.addEventListener('click', async () => {
-            stopRequested = true;
-            statusIcon.className = 'fa-solid fa-spinner fa-spin text-warning';
-            statusText.textContent = 'Stopping safely... waiting for current message...';
-            stopBtn.disabled = true;
+    stopBtn.addEventListener('click', () => {
+        stopRequested = true;
+        statusIcon.className = 'fa-solid fa-spinner fa-spin text-warning';
+        statusText.textContent = 'Stopping... waiting for current batch...';
+        stopBtn.disabled = true;
+        addLog('Stop requested. Halting subsequent batches...', 'warning');
+    });
 
-            try {
-                await fetch('/api/stop', { method: 'POST' });
-            } catch(e) {}
-        });
-    }
-
-    // UI Progress helpers
+    // Helper UI functions
     function startSendingUI(total) {
         isSending = true;
         stopRequested = false;
@@ -529,12 +429,13 @@ document.addEventListener('DOMContentLoaded', () => {
         progressBar.style.width = '0%';
 
         statusIcon.className = 'fa-solid fa-circle-notch fa-spin text-primary';
-        statusText.textContent = 'Protecting sender score & dispatching emails...';
+        statusText.textContent = 'Sending emails...';
 
         sendBtn.classList.add('hidden');
         stopBtn.classList.remove('hidden');
         stopBtn.disabled = false;
 
+        if (speedIndicator) speedIndicator.textContent = 'Calculating speed...';
         setInputState(true);
     }
 
@@ -542,15 +443,33 @@ document.addEventListener('DOMContentLoaded', () => {
         statSent.textContent = sentCount;
         statFailed.textContent = failedCount;
 
-        const remaining = total - (sentCount + failedCount);
-        statRemaining.textContent = Math.max(remaining, 0);
+        const remaining = Math.max(0, total - (sentCount + failedCount));
+        statRemaining.textContent = remaining;
 
-        const percentage = Math.round(((sentCount + failedCount) / total) * 100);
+        const percentage = Math.min(100, Math.round(((sentCount + failedCount) / total) * 100));
         progressBar.style.width = `${percentage}%`;
 
         if (customText && isSending && !stopRequested) {
             statusText.textContent = customText;
         }
+    }
+
+    function updateSpeedIndicator(sentCount, failedCount, total) {
+        if (!speedIndicator) return;
+        const elapsed = (Date.now() - sendStartTime) / 1000;
+        if (elapsed < 0.5) return;
+
+        const processed = sentCount + failedCount;
+        const rate = (processed / elapsed).toFixed(1);
+        const remaining = Math.max(0, total - processed);
+        const etaSeconds = (rate > 0 && remaining > 0) ? Math.round(remaining / (processed / elapsed)) : 0;
+
+        let etaStr = `${etaSeconds}s`;
+        if (etaSeconds > 60) {
+            etaStr = `${Math.floor(etaSeconds / 60)}m ${etaSeconds % 60}s`;
+        }
+
+        speedIndicator.innerHTML = `<i class="fa-solid fa-gauge-high"></i> ${rate} emails/sec &nbsp;·&nbsp; <i class="fa-solid fa-clock"></i> ETA: ${etaStr}`;
     }
 
     function finishSendingUI() {

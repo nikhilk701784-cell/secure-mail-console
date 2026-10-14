@@ -4,6 +4,7 @@ import http from 'http';
 import nodemailer from 'nodemailer';
 import cors from 'cors';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -11,9 +12,6 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const server = http.createServer(app);
-
-// Mock Turnstile secret for local dev if needed
-const TURNSTILE_SECRET = '1x0000000000000000000000000000000AA';
 
 // Site password from environment variable (hidden from GitHub via .env + .gitignore)
 const SITE_PASSWORD = process.env.SITE_PASSWORD || 'changeme';
@@ -23,6 +21,9 @@ app.use(express.json({ limit: "50mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 const activeSessions = {};
+
+// Cache transporters by email to reuse SMTP connections across requests
+const transporterCache = new Map();
 
 /* ---------------- PASSWORD AUTH ---------------- */
 
@@ -42,11 +43,16 @@ app.post("/api/auth", (req, res) => {
 
 /* ---------------- SMTP TRANSPORTER ---------------- */
 
-function createTransporter(email, appPassword) {
-  return nodemailer.createTransport({
+function getTransporter(email, appPassword) {
+  const key = `${email}:${appPassword}`;
+  if (transporterCache.has(key)) {
+    return transporterCache.get(key);
+  }
+
+  const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
-    port: 587,
-    secure: false,
+    port: 465,
+    secure: true, // SSL on 465 provides reliable, authenticated delivery for Gmail
 
     auth: {
       user: email,
@@ -59,16 +65,28 @@ function createTransporter(email, appPassword) {
 
     family: 4,
 
+    // Balanced connection pooling optimized for Gmail SMTP
     pool: true,
-    maxConnections: 20,
-    maxMessages: 100
+    maxConnections: 10,
+    maxMessages: 100,
+    rateDelta: 1000,
+    rateLimit: 20
   });
+
+  transporterCache.set(key, transporter);
+
+  // Auto-clean cache after 15 minutes of inactivity
+  setTimeout(() => {
+    transporterCache.delete(key);
+    try { transporter.close(); } catch (_) {}
+  }, 15 * 60 * 1000);
+
+  return transporter;
 }
 
 /* ---------------- VERIFY SMTP ---------------- */
 
 app.post("/api/verify", async (req, res) => {
-
   const { email, appPassword, cfToken } = req.body;
 
   if (!email || !appPassword || !cfToken) {
@@ -79,7 +97,7 @@ app.post("/api/verify", async (req, res) => {
   }
 
   try {
-    const transporter = createTransporter(email, appPassword);
+    const transporter = getTransporter(email, appPassword);
     await transporter.verify();
 
     res.json({
@@ -91,7 +109,7 @@ app.post("/api/verify", async (req, res) => {
     console.error("SMTP Verify Error:", error);
     res.status(401).json({
       success: false,
-      message: error.message
+      message: error.message || "Invalid Gmail or App Password"
     });
   }
 });
@@ -99,7 +117,7 @@ app.post("/api/verify", async (req, res) => {
 /* ---------------- SEND BATCH ---------------- */
 
 app.post("/api/send-batch", async (req, res) => {
-  const { email, appPassword, senderName, subject, messageBody, recipients, includeOptOut, delayMs = 600 } = req.body;
+  const { email, appPassword, senderName, subject, messageBody, recipients, cfToken } = req.body;
 
   if (!email || !appPassword || !recipients?.length) {
     return res.status(400).json({
@@ -108,83 +126,114 @@ app.post("/api/send-batch", async (req, res) => {
     });
   }
 
-  if (recipients.length > 20) {
+  if (recipients.length > 50) {
     return res.status(400).json({
       success: false,
-      message: "Batch too large. Maximum 20 recipients per batch."
+      message: "Batch too large. Max 50."
     });
   }
 
-  const transporter = createTransporter(email, appPassword);
+  const transporter = getTransporter(email, appPassword);
   let sent = 0;
   let failed = 0;
+  const failedRecipients = [];
+  const details = [];
 
-  // Anti-spam opt-out footer
-  const optOutText = includeOptOut ? "\n\n---\nIf you do not wish to receive future communications, simply reply with STOP to unsubscribe." : "";
-  const optOutHtml = includeOptOut ? "<br><br><hr style='border:none;border-top:1px solid #e2e8f0;margin:18px 0;'><p style='font-size:11px;color:#718096;margin:0;'>If you do not wish to receive future communications, simply reply with <strong>STOP</strong> to unsubscribe.</p>" : "";
+  // Extract domain for RFC compliant Message-ID
+  const senderDomain = email.split('@')[1] || 'gmail.com';
 
-  const finalPlainText = messageBody + optOutText;
-  const formattedHtml = messageBody.replace(/\n/g, '<br>') + optOutHtml;
+  // Clean HTML email template that avoids Spam/Promotions tab triggers
+  function buildCleanHtml(body) {
+    const bodyHtml = body
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br>');
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #222222; margin: 0; padding: 20px; background-color: #ffffff;">
+  <div style="max-width: 600px; margin: 0 auto;">
+    ${bodyHtml}
+  </div>
+</body>
+</html>`;
+  }
 
-  // Staggered delivery with safe delay between sends to prevent Gmail spam rate limiting
-  for (let i = 0; i < recipients.length; i++) {
-    if (activeSessions['global_stop']) {
-      failed += (recipients.length - i);
-      break;
-    }
+  // Send emails using controlled parallel execution
+  const results = await Promise.allSettled(recipients.map(async (recipient) => {
+    const uniqueId = crypto.randomUUID();
+    const cleanSubject = (subject || '').trim();
 
-    const recipient = String(recipients[i]).trim();
-    if (!emailRegex.test(recipient)) {
-      console.warn("Invalid email format skipped:", recipient);
-      failed++;
-      continue;
-    }
+    const mailOptions = {
+      from: `"${senderName.replace(/"/g, '')}" <${email}>`,
+      to: recipient.trim(),
+      replyTo: email,
+      subject: cleanSubject,
+      text: messageBody,
+      html: buildCleanHtml(messageBody),
+      messageId: `<${uniqueId}@${senderDomain}>`,
+      headers: {
+        'X-Priority': '3',
+        'Importance': 'normal'
+      }
+    };
 
-    try {
-      await transporter.sendMail({
-        from: `"${senderName}" <${email}>`,
-        to: recipient,
-        subject: subject,
-        text: finalPlainText,
-        html: formattedHtml,
-        headers: {
-          'X-Mailer': 'SecureMailEngine/2.0',
-          'Precedence': 'bulk'
-        }
-      });
+    const info = await transporter.sendMail(mailOptions);
+    return {
+      success: true,
+      recipient,
+      messageId: info.messageId || uniqueId,
+      response: info.response
+    };
+  }));
+
+  for (let i = 0; i < results.length; i++) {
+    const resItem = results[i];
+    const recipient = recipients[i];
+
+    if (resItem.status === 'fulfilled') {
       sent++;
-    } catch (err) {
-      console.error(`Email send failed for ${recipient}:`, err.message);
+      details.push({
+        recipient,
+        success: true,
+        response: resItem.value.response || '250 OK'
+      });
+    } else {
       failed++;
-    }
-
-    // Gentle pacing delay between recipients to avoid triggering Gmail rapid-fire detection
-    if (i < recipients.length - 1 && delayMs > 0) {
-      await new Promise(resolve => setTimeout(resolve, Math.min(Math.max(delayMs, 200), 3000)));
+      failedRecipients.push(recipient);
+      const errMsg = resItem.reason?.message || 'Delivery rejected by mail server';
+      console.error(`Email delivery failed for ${recipient}:`, errMsg);
+      details.push({
+        recipient,
+        success: false,
+        error: errMsg
+      });
     }
   }
 
   res.json({
     success: true,
-    results: { sent, failed }
+    results: {
+      sent,
+      failed,
+      failedRecipients,
+      details
+    }
   });
 });
-
 
 /* ---------------- STOP PROCESS ---------------- */
 
 app.post("/api/stop", (req, res) => {
   activeSessions['global_stop'] = true;
   res.json({ success: true, message: "Stopping future batches." });
-
-  // reset after a few seconds so next send works
   setTimeout(() => { activeSessions['global_stop'] = false; }, 5000);
 });
-
-// Legacy send function removed (now fully managed by REST batching)
-// Socket connection removed
 
 /* ---------------- START SERVER ---------------- */
 

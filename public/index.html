@@ -4,409 +4,202 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secure Mail Console | High-Deliverability Cold Outreach</title>
-    <!-- Google Fonts: Inter & Outfit -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Secure Mail Console — Fast Bulk Email Sender</title>
+    <meta name="description" content="Secure, fast bulk email sender with Gmail SMTP, spam-free inbox delivery, and real-time progress tracking.">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <!-- Security Password Gate Overlay -->
+    <!-- Animated Background -->
+    <div class="animated-bg" aria-hidden="true">
+        <!-- Floating orbs -->
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="orb orb-5"></div>
+        <!-- Grid overlay -->
+        <div class="grid-overlay"></div>
+        <!-- Floating particles -->
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <!-- Scan line -->
+        <div class="scan-line"></div>
+    </div>
+
+    <!-- Password Gate Overlay -->
     <div id="password-gate" class="password-gate">
-        <div class="gate-card">
-            <div class="logo gate-logo">
-                <i class="fa-solid fa-envelope-shield"></i>
+        <div class="gate-orb gate-orb-1"></div>
+        <div class="gate-orb gate-orb-2"></div>
+        <div class="gate-card fade-in">
+            <div class="gate-icon">
+                <i class="fa-solid fa-lock"></i>
             </div>
-            <h2>Secure Mail Console</h2>
-            <p>Enter your access password to open the workspace</p>
+            <h2>Access Protected</h2>
+            <p>Enter the password to continue</p>
             <form id="gate-form" autocomplete="off">
-                <div class="field" style="text-align: left; margin-bottom: 14px;">
-                    <label for="gate-password">Access Password</label>
-                    <div class="password-wrap">
-                        <input type="password" id="gate-password" placeholder="Enter console password..." autocomplete="off" required>
-                        <span id="toggle-gate-password" class="eye" title="Toggle visibility"><i class="fa-regular fa-eye"></i></span>
+                <div class="form-group">
+                    <div class="password-wrapper">
+                        <input type="password" id="gate-password" placeholder="Enter password..." autocomplete="off" required>
+                        <button type="button" id="toggle-gate-password" class="icon-button"><i class="fa-regular fa-eye"></i></button>
                     </div>
                 </div>
                 <div id="gate-error" class="gate-error hidden">
                     <i class="fa-solid fa-triangle-exclamation"></i>
-                    <span>Incorrect password. Please try again.</span>
+                    <span>Incorrect password</span>
                 </div>
-                <button type="submit" id="gate-submit-btn" class="send" style="height: 44px; margin-top: 6px;">
-                    <span>Open Console</span> &rarr;
+                <button type="submit" id="gate-submit-btn" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Enter
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Main Application Container -->
-    <div class="app hidden" id="main-app">
-        <!-- Top Navigation Bar -->
-        <header class="topbar">
-            <div class="topbar-inner">
-                <div class="topbar-brand">
-                    <i class="fa-solid fa-shield-halved" style="color:#3b82f6;"></i>
-                    <span>Secure Mail Console</span>
-                    <span class="version-tag">v2.5 Protected</span>
-                </div>
-                <div class="topbar-right">
-                    <div class="spam-shield-pill">
-                        <i class="fa-solid fa-circle-check text-success"></i>
-                        <span>Anti-Spam Guard Active</span>
-                    </div>
-                </div>
-            </div>
+    <div class="app-container hidden" id="main-app">
+        <!-- Header -->
+        <header class="app-header">
+            <h1><i class="fa-solid fa-shield-halved"></i> Secure Mail Console</h1>
         </header>
 
-        <main class="container">
-            <!-- Hero Header Section -->
-            <section class="hero">
-                <div class="brand">
-                    <div class="logo">
-                        <i class="fa-solid fa-paper-plane"></i>
-                    </div>
-                    <div>
-                        <div class="brandline">
-                            <h1>Secure Mail Console</h1>
-                            <span class="badge"><i class="fa-solid fa-inbox"></i> Primary Inbox Engine</span>
-                        </div>
-                        <div class="subtitle">Direct 1-to-1 cold outreach with automated anti-spam protection, rate pacing, and Google SMTP authentication</div>
-                    </div>
-                </div>
-                <div class="timebox">
-                    <div class="time">
-                        <i class="fa-regular fa-clock" style="color: #60a5fa;"></i>
-                        <strong>NYC:</strong> <span id="nyc-time">--:-- --</span>
-                    </div>
-                    <span class="divider">|</span>
-                    <div class="time">
-                        <strong>LA:</strong> <span id="la-time">--:-- --</span>
-                    </div>
-                    <div class="work"><span class="dot"></span> US Business Hours (High Open Rates)</div>
-                </div>
-            </section>
-
-            <!-- Deliverability & Spam Protection Strategy Banner -->
-            <section class="strategy">
-                <div class="strategy-left">
-                    <div class="shield">
-                        <i class="fa-solid fa-shield-cat"></i>
-                    </div>
-                    <div>
-                        <h2>
-                            100% Primary Inbox Deliverability Guide
-                            <span class="tag">SPAM PROTECTION ACTIVE</span>
-                        </h2>
-                        <p>Follow these 5 simple best practices to keep your emails out of the Spam and Promotions folders:</p>
-                    </div>
-                </div>
-                <button type="button" class="rules" id="rules-btn">
-                    <i class="fa-solid fa-list-check"></i> 5 Delivery Rules <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
-                </button>
-            </section>
-
-            <!-- 5 Rules Collapsible Box -->
-            <div id="rules-dropdown" class="rules-box hidden">
-                <div class="rules-grid">
-                    <div class="rule-item">
-                        <div class="rule-num">1</div>
-                        <div class="rule-content">
-                            <strong>Warmup & Daily Pace</strong>
-                            <p>For fresh Gmail accounts, start by sending 20–40 emails per day. Avoid blasting 500 emails on day one.</p>
-                        </div>
-                    </div>
-                    <div class="rule-item">
-                        <div class="rule-num">2</div>
-                        <div class="rule-content">
-                            <strong>Natural Subject Lines</strong>
-                            <p>Avoid words like "FREE", "$$$", "ACT NOW" or all-caps. Keep it conversational like an email to a colleague.</p>
-                        </div>
-                    </div>
-                    <div class="rule-item">
-                        <div class="rule-num">3</div>
-                        <div class="rule-content">
-                            <strong>Clean Plain-Text Body</strong>
-                            <p>Minimal images and links ensure email algorithms deliver directly into the Primary tab instead of Promotions.</p>
-                        </div>
-                    </div>
-                    <div class="rule-item">
-                        <div class="rule-num">4</div>
-                        <div class="rule-content">
-                            <strong>Recipient Work Hours</strong>
-                            <p>Send during business hours (8:30 AM – 11:30 AM recipient local time) when inboxes are actively checked.</p>
-                        </div>
-                    </div>
-                    <div class="rule-item">
-                        <div class="rule-num">5</div>
-                        <div class="rule-content">
-                            <strong>One-Click Opt-Out Line</strong>
-                            <p>Including a polite "Reply STOP to unsubscribe" line keeps spam complaints at 0% and protects your domain.</p>
-                        </div>
-                    </div>
-                </div>
+        <!-- Dashboard Section -->
+        <section id="dashboard-section">
+            <div class="dashboard-header fade-in">
+                <h2><i class="fa-solid fa-paper-plane"></i> Bulk Email Sender</h2>
             </div>
 
-            <!-- Main Dashboard Layout -->
-            <section id="dashboard-section" class="dashboard">
-                <!-- LEFT COLUMN: Step 1 (Sender Info) & Step 2 (Message & Spam Checker) -->
-                <div class="card">
-                    <!-- Step 1: Sender Credentials -->
-                    <div class="cardhead">
-                        <div class="cardtitle">
-                            <div class="cardicon step-badge">1</div>
-                            <div>
-                                <h3>Step 1: Your Gmail Connection</h3>
-                                <p>Authenticate securely using your Google 16-character App Password</p>
-                            </div>
-                        </div>
-                        <span class="help" id="help-btn">
-                            <i class="fa-regular fa-circle-question"></i> How to get App Password?
-                        </span>
-                    </div>
-
-                    <!-- Password Guide Modal / Collapsible -->
-                    <div id="password-guide" class="password-guide-box hidden">
-                        <div class="guide-header">
-                            <strong><i class="fa-solid fa-key"></i> Quick 60-Second Setup Guide:</strong>
-                            <span id="close-guide" title="Close guide">✕</span>
-                        </div>
-                        <ol>
-                            <li>Visit your Google Account: <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">myaccount.google.com/security</a></li>
-                            <li>Ensure <strong>2-Step Verification</strong> is enabled.</li>
-                            <li>In the top search box, search for <strong>"App passwords"</strong>.</li>
-                            <li>Type <strong>"Mail Console"</strong> as the app name and click <strong>Create</strong>.</li>
-                            <li>Copy the 16-character generated code and paste it in the field below.</li>
-                        </ol>
-                    </div>
-
+            <div class="dashboard-grid">
+                <!-- Composer Card -->
+                <div class="card composer-card fade-in delay-1">
+                    <h3><i class="fa-solid fa-pen-to-square"></i> Compose Message</h3>
                     <form id="compose-form">
-                        <div class="formgrid">
-                            <div class="field">
-                                <label for="sender-name">
-                                    <i class="fa-regular fa-user" style="color:#60a5fa;"></i> Sender Name <span class="opt">(Optional)</span>
-                                </label>
-                                <input type="text" id="sender-name" placeholder="e.g. Alex from Outreach">
-                                <div class="hint">The friendly name your recipient sees</div>
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="dashboard-email">Your Gmail</label>
+                                <input type="email" id="dashboard-email" placeholder="you@gmail.com" required>
                             </div>
-                            <div class="field">
-                                <label for="dashboard-email">
-                                    <i class="fa-regular fa-envelope" style="color:#60a5fa;"></i> Gmail Address <span class="req">*</span>
-                                </label>
-                                <input type="email" id="dashboard-email" placeholder="yourname@gmail.com" required>
-                                <div class="hint">The Gmail account sending the messages</div>
-                            </div>
-                            <div class="field">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                    <label for="dashboard-password" style="margin-bottom: 0;">
-                                        <i class="fa-solid fa-lock" style="color:#60a5fa;"></i> App Password <span class="req">*</span>
-                                    </label>
-                                    <span id="pw-char-count" class="char-pill">0/16</span>
+                            <div class="form-group half">
+                                <label for="dashboard-password">App Password</label>
+                                <div class="password-wrapper">
+                                    <input type="password" id="dashboard-password" placeholder="16-char app password"
+                                        required>
+                                    <button type="button" id="toggle-password" class="icon-button"><i
+                                            class="fa-regular fa-eye"></i></button>
                                 </div>
-                                <div class="password-wrap">
-                                    <input id="dashboard-password" type="password" maxlength="19" placeholder="•••• •••• •••• ••••" required>
-                                    <span class="eye" id="toggle-password" title="Toggle visibility"><i class="fa-regular fa-eye"></i></span>
-                                </div>
-                                <div class="hint">16-letter password from Google Security</div>
                             </div>
                         </div>
-
-                        <!-- Step 2: Email Message & Spam Analyzer -->
-                        <div class="subject-section">
-                            <div class="section-divider"></div>
-                            
-                            <div class="sub-head-row">
-                                <div class="sub-title-group">
-                                    <div class="cardicon step-badge">2</div>
-                                    <div>
-                                        <h4 style="margin:0; font-size:16px; color:#f1f5f9; font-weight:700;">Step 2: Email Message &amp; Spam Checker</h4>
-                                        <p style="margin:3px 0 0; font-size:12px; color:#94a3b8;">Write a clean, personalized cold email</p>
-                                    </div>
-                                </div>
-                                <div id="spam-score-pill" class="score score-excellent">
-                                    <i id="spam-score-icon" class="fa-solid fa-shield-check"></i>&nbsp;
-                                    <span id="spam-score-text">Inbox Safety: 100/100 (Safe)</span>
-                                </div>
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="sender-name">Sender Name</label>
+                                <input type="text" id="sender-name" placeholder="E.g., John Doe" required>
                             </div>
-
-                            <!-- Templates Selection -->
-                            <div class="template">
-                                <div class="template-title">
-                                    <i class="fa-solid fa-wand-magic-sparkles" style="color:#60a5fa;"></i>
-                                    <span>Quick High-Converting Templates (1-Click Fill):</span>
-                                </div>
-                                <div class="template-buttons">
-                                    <button type="button" class="tmpl-btn" data-template="audit">
-                                        <i class="fa-solid fa-chart-line"></i> Quick Audit / Website Pitch
-                                    </button>
-                                    <button type="button" class="tmpl-btn" data-template="content">
-                                        <i class="fa-solid fa-pen-nib"></i> Content &amp; Collaboration Pitch
-                                    </button>
-                                    <button type="button" class="tmpl-btn" data-template="partnership">
-                                        <i class="fa-solid fa-handshake"></i> Friendly Partnership Outreach
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="field" style="margin-top: 16px;">
-                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                                    <label for="subject" style="margin-bottom:0;">
-                                        <i class="fa-solid fa-heading" style="color:#60a5fa;"></i> Subject Line <span class="req">*</span>
-                                    </label>
-                                    <span id="subject-char-hint" class="char-pill">0 chars (Ideal: 20-50)</span>
-                                </div>
-                                <input type="text" id="subject" placeholder="Quick question regarding your project" required>
+                            <div class="form-group half">
+                                <label for="subject">Email Subject</label>
+                                <input type="text" id="subject" placeholder="Enter subject line..." required>
                             </div>
                         </div>
-
-                        <div class="message field">
-                            <label for="message-body">
-                                <i class="fa-solid fa-align-left" style="color:#60a5fa;"></i> Email Body Message <span class="req">*</span>
-                            </label>
-                            <textarea id="message-body" placeholder="Hi {name},&#10;&#10;I was reviewing your website recently and noticed a quick improvement that could help you...&#10;&#10;Best regards,&#10;[Your Name]" required></textarea>
-                            <div class="hint">Tip: Use {name} or {domain} for personalized recipient replacement.</div>
+                        <div class="form-group flex-grow">
+                            <label for="message-body">Message Body (Plain Text)</label>
+                            <textarea id="message-body" placeholder="Write your email here..." required></textarea>
                         </div>
 
-                        <!-- Live Anti-Spam Alerts / Warnings -->
-                        <div id="spam-warning-box" class="spam-alert-box hidden">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                            <div class="spam-alert-content">
-                                <strong>Potential Spam Triggers Detected</strong>
-                                <span id="spam-warning-details">Avoid words that trigger filters.</span>
-                            </div>
-                        </div>
 
-                        <!-- Cloudflare Turnstile Verification -->
-                        <div class="turnstile">
-                            <div class="turnstile-info">
-                                <div class="check">
-                                    <i class="fa-solid fa-shield-halved" style="color:#60a5fa;"></i>
-                                </div>
-                                <div>
-                                    <span class="turnstile-title">Anti-Bot Verification</span>
-                                    <span class="turnstile-sub">Prevents automated abuse and protects delivery IP</span>
-                                </div>
-                            </div>
-                            <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-theme="dark"></div>
+                        
+                        <!-- Anti Spam Turnstile -->
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label><i class="fa-solid fa-shield-cat"></i> Spam Protection</label>
+                            <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-theme="light"></div>
                         </div>
                     </form>
                 </div>
 
-                <!-- RIGHT COLUMN: Step 3 (Recipients & Safety Controls) & Progress Monitor -->
-                <div>
-                    <!-- Recipients Card -->
-                    <div class="card recipient-card">
-                        <div class="cardhead">
-                            <div class="cardtitle">
-                                <div class="cardicon step-badge">3</div>
-                                <div>
-                                    <h3>Step 3: Add Recipients &amp; Send</h3>
-                                    <p>Paste email list (one per line, comma separated, or Excel)</p>
-                                </div>
-                            </div>
-                            <span class="counter" id="detected-count">0 emails found</span>
+                <!-- Recipients & Control Card -->
+                <div class="right-column">
+                    <div class="card recipients-card fade-in delay-2">
+                        <div class="card-header-flex">
+                            <h3><i class="fa-solid fa-users"></i> Recipients</h3>
+                            <span class="badge" id="detected-count">0 found</span>
                         </div>
-
-                        <textarea class="recipient-box" id="recipients-input" placeholder="alex@company.com&#10;sarah@startup.io&#10;contact@agency.com"></textarea>
-
-                        <div id="email-validation-error" class="error-banner hidden">
-                            <i class="fa-solid fa-circle-exclamation"></i>
-                            <span>Please enter at least one valid recipient email.</span>
+                        <p class="help-subtext">Paste emails (comma separated, new lines, or Excel copy)</p>
+                        <div class="form-group flex-grow">
+                            <textarea id="recipients-input"
+                                placeholder="john@example.com&#10;jane@example.com"></textarea>
                         </div>
-
-                        <!-- Spam Protection Safeguards Controls -->
-                        <div class="safeguards-box">
-                            <div class="safeguards-header">
-                                <i class="fa-solid fa-shield-virus" style="color:#10b981;"></i>
-                                <span>Spam Protection Safeguards</span>
-                            </div>
-
-                            <label class="toggle-control">
-                                <input type="checkbox" id="safe-pacing-toggle" checked>
-                                <span class="toggle-slider"></span>
-                                <div class="toggle-label">
-                                    <strong>Human-Like Sending Pace (Safe Delay)</strong>
-                                    <small>Spaces sends automatically to prevent Google bot flags</small>
-                                </div>
-                            </label>
-
-                            <label class="toggle-control">
-                                <input type="checkbox" id="opt-out-toggle" checked>
-                                <span class="toggle-slider"></span>
-                                <div class="toggle-label">
-                                    <strong>Include CAN-SPAM Opt-Out Footer</strong>
-                                    <small>Adds friendly "Reply STOP to unsubscribe" line</small>
-                                </div>
-                            </label>
-
-                            <label class="toggle-control">
-                                <input type="checkbox" id="dedup-toggle" checked>
-                                <span class="toggle-slider"></span>
-                                <div class="toggle-label">
-                                    <strong>Auto-Remove Duplicates</strong>
-                                    <small>Prevents accidentally emailing the same contact twice</small>
-                                </div>
-                            </label>
+                        <div id="email-validation-error" class="error-message hidden">
+                            <i class="fa-solid fa-triangle-exclamation"></i> <span>Please enter valid recipients.</span>
                         </div>
                     </div>
 
                     <!-- Progress Monitor Card -->
-                    <div class="card progress">
-                        <div class="cardhead">
-                            <div class="cardtitle">
-                                <div class="cardicon">
-                                    <i class="fa-solid fa-chart-pie" style="color:#60a5fa;"></i>
-                                </div>
-                                <div>
-                                    <h3>Progress Monitor</h3>
-                                    <p>Live real-time delivery status</p>
-                                </div>
+                    <div class="card progress-card fade-in delay-3">
+                        <h3><i class="fa-solid fa-chart-pie"></i> Progress Monitor</h3>
+
+                        <div class="stats-grid">
+                            <div class="stat-box neutral">
+                                <span class="stat-label">Total</span>
+                                <span class="stat-value" id="stat-total">0</span>
+                            </div>
+                            <div class="stat-box success">
+                                <span class="stat-label">Sent</span>
+                                <span class="stat-value" id="stat-sent">0</span>
+                            </div>
+                            <div class="stat-box danger">
+                                <span class="stat-label">Failed</span>
+                                <span class="stat-value" id="stat-failed">0</span>
+                            </div>
+                            <div class="stat-box warning">
+                                <span class="stat-label">Remaining</span>
+                                <span class="stat-value" id="stat-remaining">0</span>
                             </div>
                         </div>
 
-                        <div class="stats">
-                            <div class="stat total">
-                                <small>Total</small>
-                                <strong id="stat-total">0</strong>
-                            </div>
-                            <div class="stat sent">
-                                <small>Sent</small>
-                                <strong id="stat-sent">0</strong>
-                            </div>
-                            <div class="stat failed">
-                                <small>Failed</small>
-                                <strong id="stat-failed">0</strong>
-                            </div>
-                            <div class="stat remaining">
-                                <small>Remaining</small>
-                                <strong id="stat-remaining">0</strong>
-                            </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="progress-bar" style="width: 0%;"></div>
                         </div>
 
-                        <div class="progressbar">
-                            <span id="progress-bar" style="width: 0%;"></span>
+                        <div class="status-indicator">
+                            <i id="status-icon" class="fa-solid fa-circle-pause text-muted"></i>
+                            <span id="status-text">Ready to send</span>
                         </div>
-                        
-                        <div class="status">
-                            <i id="status-icon" class="fa-solid fa-circle text-muted" style="font-size: 8px;"></i>&nbsp;
-                            <span id="status-text">Ready to send safely</span>
+
+                        <!-- Speed / ETA Indicator -->
+                        <div class="speed-indicator" id="speed-indicator"></div>
+
+                        <div class="control-buttons">
+                            <button type="button" id="send-btn" class="btn btn-success btn-lg flex-1">
+                                <i class="fa-solid fa-paper-plane"></i> Send All
+                            </button>
+                            <button type="button" id="stop-btn" class="btn btn-danger btn-lg flex-1 hidden">
+                                <i class="fa-solid fa-stop"></i> Stop Sending
+                            </button>
                         </div>
-                        
-                        <div class="action-buttons">
-                            <button type="button" id="send-btn" class="send">
-                                <i class="fa-solid fa-paper-plane"></i> Send All Emails Safely
-                            </button>
-                            <button type="button" id="stop-btn" class="stop hidden">
-                                <i class="fa-solid fa-circle-stop"></i> Stop Sending
-                            </button>
+
+                        <!-- Live Delivery Log -->
+                        <div class="activity-log-container" style="margin-top: 1.25rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;"><i class="fa-solid fa-terminal"></i> Live Delivery Log</span>
+                                <button type="button" id="clear-log-btn" style="background: none; border: none; color: var(--text-muted); font-size: 0.75rem; cursor: pointer; text-decoration: underline;">Clear</button>
+                            </div>
+                            <div id="activity-log" class="activity-log">
+                                <div class="log-entry log-muted">Waiting to start sending...</div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </section>
-        </main>
+            </div>
+        </section>
     </div>
 
     <!-- Cloudflare Turnstile -->
