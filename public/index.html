@@ -59,8 +59,8 @@
                     <form id="compose-form">
                         <div class="form-row">
                             <div class="form-group half">
-                                 <label for="sender-name">Sender Name</label>
-                                 <input type="text" id="sender-name" placeholder="E.g., John Doe" required>
+                                <label for="dashboard-email">Your Gmail</label>
+                                <input type="email" id="dashboard-email" placeholder="you@gmail.com" required>
                             </div>
                             <div class="form-group half">
                                 <label for="dashboard-password">App Password</label>
@@ -74,8 +74,8 @@
                         </div>
                         <div class="form-row">
                             <div class="form-group half">
-                                 <label for="dashboard-email">Your Gmail</label>
-                                 <input type="email" id="dashboard-email" placeholder="you@gmail.com" required>
+                                <label for="sender-name">Sender Name</label>
+                                <input type="text" id="sender-name" placeholder="E.g., John Doe" required>
                             </div>
                             <div class="form-group half">
                                 <label for="subject">Email Subject</label>
@@ -84,7 +84,16 @@
                         </div>
                         <div class="form-group flex-grow">
                             <label for="message-body">Message Body (Plain Text)</label>
-                            <textarea id="message-body" placeholder="Write your email here..." required></textarea>
+                            <div class="message-composer-box">
+                                <textarea id="message-body" placeholder="Write your email here..." required></textarea>
+                                <div class="message-attachment-bar">
+                                    <input type="file" id="file-attachment" multiple style="display: none;">
+                                    <button type="button" id="attach-file-btn" class="btn btn-outline btn-sm" onclick="document.getElementById('file-attachment').click()">
+                                        <i class="fa-solid fa-paperclip"></i> Add Files
+                                    </button>
+                                    <div id="attached-files-list" class="attached-files-list"></div>
+                                </div>
+                            </div>
                         </div>
                         
                         <!-- Anti Spam Turnstile -->
