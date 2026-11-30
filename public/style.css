@@ -683,3 +683,90 @@ textarea:focus {
     100% { opacity: 0; transform: scale(1.05); pointer-events: none; }
 }
 
+
+/* ==================== SPAMSCANNER GUARD ==================== */
+
+.spam-card h3 {
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-main);
+}
+
+.spam-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.badge-success {
+    background-color: #ecfdf5;
+    color: var(--success-hover);
+}
+
+.badge-warning {
+    background-color: #fffbeb;
+    color: #b45309;
+}
+
+.badge-danger {
+    background-color: #fef2f2;
+    color: var(--danger-hover);
+}
+
+.spam-scan-summary {
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: #f8fafc;
+}
+
+.spam-score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.spam-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.spam-tests-list,
+.spam-tips-list {
+    list-style: none;
+    margin: 0.4rem 0 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+}
+
+.spam-test-item {
+    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    background: #ffffff;
+    border-left: 3px solid var(--border-color);
+}
+
+.spam-test-item.is-risk {
+    border-left-color: var(--danger-color);
+    background-color: #fef2f2;
+    color: #991b1b;
+}
+
+.spam-test-item.is-safe {
+    border-left-color: var(--success-color);
+    color: #065f46;
+}
+
+.spam-tips-list li {
+    color: var(--text-muted);
+    padding-left: 0.25rem;
+}

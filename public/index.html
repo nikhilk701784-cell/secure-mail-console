@@ -95,7 +95,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <!-- Anti Spam Turnstile -->
                         <div class="form-group" style="margin-top: 1rem;">
                             <label><i class="fa-solid fa-shield-cat"></i> Spam Protection</label>
@@ -104,7 +104,7 @@
                     </form>
                 </div>
 
-                <!-- Recipients & Control Card -->
+                <!-- Recipients, SpamScanner Guard & Control Column -->
                 <div class="right-column">
                     <div class="card recipients-card fade-in delay-2">
                         <div class="card-header-flex">
@@ -118,6 +118,28 @@
                         </div>
                         <div id="email-validation-error" class="error-message hidden">
                             <i class="fa-solid fa-triangle-exclamation"></i> <span>Please enter valid recipients.</span>
+                        </div>
+                    </div>
+
+                    <!-- SpamScanner Guard Card -->
+                    <div class="card spam-card fade-in delay-2" id="spam-guard-card">
+                        <div class="card-header-flex" style="margin-bottom: 0.75rem;">
+                            <h3 style="margin-bottom: 0;"><i class="fa-solid fa-shield-virus"></i> SpamScanner Guard</h3>
+                            <div class="spam-header-actions">
+                                <span class="badge" id="spam-status-badge">Not scanned</span>
+                                <button type="button" id="spam-check-btn" class="btn btn-outline btn-sm">
+                                    <i class="fa-solid fa-magnifying-glass"></i> Scan Draft
+                                </button>
+                            </div>
+                        </div>
+                        <p class="help-subtext" style="margin-top: 0;">Pre-send SpamScanner analysis blocks spam, phishing, and risky attachments so outgoing mail stays out of spam.</p>
+                        <div id="spam-scan-summary" class="spam-scan-summary hidden">
+                            <div class="spam-score-row">
+                                <span>Spam Score: <strong id="spam-score-value">0.0</strong> / <span id="spam-threshold-value">5.0</span></span>
+                                <span class="spam-meta" id="spam-action-meta">Action: accept</span>
+                            </div>
+                            <ul id="spam-tests-list" class="spam-tests-list"></ul>
+                            <ul id="spam-tips-list" class="spam-tips-list"></ul>
                         </div>
                     </div>
 
@@ -173,3 +195,4 @@
 </body>
 
 </html>
+

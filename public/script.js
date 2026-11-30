@@ -46,16 +46,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const result = await response.json();
 
             if (result.success) {
-                // Save to sessionStorage (persists on refresh, clears on window close)
                 sessionStorage.setItem('authenticated', 'true');
-
-                // Animate gate away and show app
                 passwordGate.classList.add('gate-unlocked');
                 setTimeout(() => {
                     passwordGate.classList.add('hidden');
                     mainApp.classList.remove('hidden');
                 }, 550);
             } else {
+                gateError.querySelector('span').textContent = result.message || 'Incorrect password';
                 gateError.classList.remove('hidden');
                 gatePassword.value = '';
                 gatePassword.focus();
@@ -71,20 +69,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ==================== MAIN APP LOGIC ====================
 
-    // --- DOM Elements ---
-
-    // Dashboard Items
     const dashboardEmail = document.getElementById('dashboard-email');
     const dashboardPassword = document.getElementById('dashboard-password');
     const togglePasswordBtn = document.getElementById('toggle-password');
 
-    // Compose Form
     const senderName = document.getElementById('sender-name');
     const subject = document.getElementById('subject');
     const messageBody = document.getElementById('message-body');
     const fileAttachment = document.getElementById('file-attachment');
+    const attachFileBtn = document.getElementById('attach-file-btn');
     const attachedFilesList = document.getElementById('attached-files-list');
     let attachedFiles = [];
+
+    // Recipients
+    const recipientsInput = document.getElementById('recipients-input');
+    const detectedCount = document.getElementById('detected-count');
+    const emailValidationError = document.getElementById('email-validation-error');
+
+    // SpamScanner Guard
+    const spamCheckBtn = document.getElementById('spam-check-btn');
+    const spamStatusBadge = document.getElementById('spam-status-badge');
+    const spamScanSummary = document.getElementById('spam-scan-summary');
+    const spamScoreValue = document.getElementById('spam-score-value');
+    const spamThresholdValue = document.getElementById('spam-threshold-value');
+    const spamActionMeta = document.getElementById('spam-action-meta');
+    const spamTestsList = document.getElementById('spam-tests-list');
+    const spamTipsList = document.getElementById('spam-tips-list');
+
+    // Progress Monitor
+    const statTotal = document.getElementById('stat-total');
+    const statSent = document.getElementById('stat-sent');
+    const statFailed = document.getElementById('stat-failed');
+    const statRemaining = document.getElementById('stat-remaining');
+    const progressBar = document.getElementById('progress-bar');
+    const statusIcon = document.getElementById('status-icon');
+    const statusText = document.getElementById('status-text');
+
+    const sendBtn = document.getElementById('send-btn');
+    const stopBtn = document.getElementById('stop-btn');
+
+    // State
+    let extractedEmails = [];
+    let isSending = false;
+    let stopRequested = false;
 
     function renderAttachedFiles() {
         if (!attachedFilesList) return;
@@ -93,21 +120,31 @@ document.addEventListener('DOMContentLoaded', () => {
         attachedFiles.forEach((file, index) => {
             const chip = document.createElement('span');
             chip.className = 'file-chip';
-            chip.innerHTML = `
-                <i class="fa-regular fa-file"></i>
-                <span>${file.name}</span>
-                <span style="color: var(--text-muted); font-size: 0.75rem;">(${(file.size / 1024).toFixed(1)} KB)</span>
-                <i class="fa-solid fa-xmark remove-file-btn" title="Remove" data-index="${index}"></i>
-            `;
-            attachedFilesList.appendChild(chip);
-        });
 
-        attachedFilesList.querySelectorAll('.remove-file-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const idx = parseInt(e.target.getAttribute('data-index'), 10);
-                attachedFiles.splice(idx, 1);
+            const fileIcon = document.createElement('i');
+            fileIcon.className = 'fa-regular fa-file';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = file.name;
+
+            const sizeSpan = document.createElement('span');
+            sizeSpan.style.color = 'var(--text-muted)';
+            sizeSpan.style.fontSize = '0.75rem';
+            sizeSpan.textContent = `(${(file.size / 1024).toFixed(1)} KB)`;
+
+            const removeBtn = document.createElement('i');
+            removeBtn.className = 'fa-solid fa-xmark remove-file-btn';
+            removeBtn.title = 'Remove';
+            removeBtn.setAttribute('data-index', String(index));
+            removeBtn.addEventListener('click', () => {
+                if (isSending) return;
+                attachedFiles.splice(index, 1);
                 renderAttachedFiles();
+                markSpamScanStale();
             });
+
+            chip.append(fileIcon, nameSpan, sizeSpan, removeBtn);
+            attachedFilesList.appendChild(chip);
         });
     }
 
@@ -120,7 +157,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
                 renderAttachedFiles();
-                fileAttachment.value = ''; // Allow selecting more files or re-selecting
+                fileAttachment.value = '';
+                markSpamScanStale();
             }
         });
     }
@@ -142,30 +180,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Recipients
-    const recipientsInput = document.getElementById('recipients-input');
-    const detectedCount = document.getElementById('detected-count');
-    const emailValidationError = document.getElementById('email-validation-error');
-
-    // Progress Monitor
-    const statTotal = document.getElementById('stat-total');
-    const statSent = document.getElementById('stat-sent');
-    const statFailed = document.getElementById('stat-failed');
-    const statRemaining = document.getElementById('stat-remaining');
-    const progressBar = document.getElementById('progress-bar');
-    const statusIcon = document.getElementById('status-icon');
-    const statusText = document.getElementById('status-text');
-
-    const sendBtn = document.getElementById('send-btn');
-    const stopBtn = document.getElementById('stop-btn');
-
-    // State
-    let extractedEmails = [];
-    let isSending = false;
-    let stopRequested = false;
-
-    // --- Events --- //
-
     // Toggle Password Visibility
     togglePasswordBtn.addEventListener('click', () => {
         const type = dashboardPassword.getAttribute('type') === 'password' ? 'text' : 'password';
@@ -184,13 +198,10 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Regex to find multiple emails
-        const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/gi;
+        const emailRegex = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z0-9-]{2,})/gi;
         const matches = text.match(emailRegex) || [];
 
-        // Remove duplicates & lowercase
         extractedEmails = [...new Set(matches.map(e => e.toLowerCase()))];
-
         detectedCount.textContent = `${extractedEmails.length} found`;
 
         if (extractedEmails.length > 0) {
@@ -198,11 +209,143 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function markSpamScanStale() {
+        if (!spamStatusBadge) return;
+        spamStatusBadge.className = 'badge';
+        spamStatusBadge.textContent = 'Not scanned';
+    }
+
+    [dashboardEmail, senderName, subject, messageBody].forEach(el => {
+        if (el) el.addEventListener('input', markSpamScanStale);
+    });
+
+    function renderSpamScanResult(data) {
+        const scan = data?.scan;
+        if (!scan) return;
+
+        spamScanSummary.classList.remove('hidden');
+        spamScoreValue.textContent = Number(scan.score ?? 0).toFixed(2);
+        spamThresholdValue.textContent = Number(scan.threshold ?? 5).toFixed(1);
+        const langSuffix = scan.language ? ` | Lang: ${scan.language}` : '';
+        spamActionMeta.textContent = `Action: ${scan.action || 'accept'}${langSuffix}`;
+
+        if (data.blocked) {
+            spamStatusBadge.className = 'badge badge-danger';
+            spamStatusBadge.textContent = 'Blocked (Spam Risk)';
+        } else if (scan.score > 0) {
+            spamStatusBadge.className = 'badge badge-warning';
+            spamStatusBadge.textContent = 'Clean (Check Tips)';
+        } else {
+            spamStatusBadge.className = 'badge badge-success';
+            spamStatusBadge.textContent = 'Spam-Free';
+        }
+
+        spamTestsList.innerHTML = '';
+        const items = [...(scan.findings || []).map(f => ({
+            name: f.type || f.category,
+            score: null,
+            description: f.message,
+            isNegative: true
+        })), ...(scan.tests || []).map(t => ({
+            name: t.name,
+            score: t.score,
+            description: t.description,
+            isNegative: t.score > 0
+        }))];
+
+        const seenDesc = new Set();
+        for (const item of items) {
+            const key = `${item.name}:${item.description}`;
+            if (seenDesc.has(key)) continue;
+            seenDesc.add(key);
+
+            const li = document.createElement('li');
+            li.className = `spam-test-item ${item.isNegative ? 'is-risk' : 'is-safe'}`;
+
+            const nameEl = document.createElement('strong');
+            const scoreStr = item.score === null ? '' : ` (${item.score > 0 ? '+' : ''}${Number(item.score).toFixed(2)})`;
+            nameEl.textContent = `${item.name}${scoreStr}: `;
+
+            const descEl = document.createElement('span');
+            descEl.textContent = item.description || '';
+
+            li.append(nameEl, descEl);
+            spamTestsList.appendChild(li);
+        }
+
+        spamTipsList.innerHTML = '';
+        for (const tip of scan.tips || []) {
+            const li = document.createElement('li');
+            li.textContent = tip;
+            spamTipsList.appendChild(li);
+        }
+    }
+
+    async function runSpamCheck(preparedAttachments) {
+        const emailVal = dashboardEmail.value.trim();
+        const senderNameVal = senderName.value.trim();
+        const subjectVal = subject.value.trim();
+        const bodyVal = messageBody.value.trim();
+
+        if (!emailVal || !subjectVal || !bodyVal) {
+            alert('Please enter your Gmail, Subject, and Message Body before scanning for spam.');
+            return null;
+        }
+
+        let attachmentsPayload = preparedAttachments;
+        if (!attachmentsPayload) {
+            if (attachedFiles.length > 0) {
+                const totalBytes = attachedFiles.reduce((sum, f) => sum + f.size, 0);
+                if (totalBytes > 25 * 1024 * 1024) {
+                    alert('Total attachments exceed the 25MB limit allowed by Gmail.');
+                    return null;
+                }
+                attachmentsPayload = await Promise.all(attachedFiles.map(readFileAsBase64));
+            } else {
+                attachmentsPayload = [];
+            }
+        }
+
+        spamCheckBtn.disabled = true;
+        spamCheckBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Scanning...';
+
+        try {
+            const response = await fetch('/api/spam-check', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: emailVal,
+                    senderName: senderNameVal,
+                    subject: subjectVal,
+                    messageBody: bodyVal,
+                    recipients: extractedEmails,
+                    attachments: attachmentsPayload
+                })
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                alert(data.message || 'Spam scan failed.');
+                return null;
+            }
+            renderSpamScanResult(data);
+            return data;
+        } catch (err) {
+            alert('Failed to scan draft: ' + err.message);
+            return null;
+        } finally {
+            spamCheckBtn.disabled = isSending;
+            spamCheckBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Scan Draft';
+        }
+    }
+
+    if (spamCheckBtn) {
+        spamCheckBtn.addEventListener('click', () => runSpamCheck());
+    }
+
     // Handle Send
     sendBtn.addEventListener('click', async () => {
         if (isSending) return;
 
-        // Validate
         if (!dashboardEmail.value.trim()) return alert('Please enter your Gmail.');
         if (!dashboardPassword.value.trim()) return alert('Please enter your App Password.');
         if (!senderName.value.trim()) return alert('Please enter a Sender Name.');
@@ -213,15 +356,13 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Turnstile validate
         const turnstileResponse = document.querySelector('[name="cf-turnstile-response"]')?.value;
         if (!turnstileResponse) {
             alert('Please complete the spam protection check.');
             return;
         }
 
-        // Validate total attachment size (Gmail limit: 25MB)
-        if (attachedFiles && attachedFiles.length > 0) {
+        if (attachedFiles.length > 0) {
             const totalBytes = attachedFiles.reduce((sum, f) => sum + f.size, 0);
             if (totalBytes > 25 * 1024 * 1024) {
                 alert('Total attachments exceed the 25MB limit allowed by Gmail. Please remove some files.');
@@ -233,20 +374,37 @@ document.addEventListener('DOMContentLoaded', () => {
         const appPasswordVal = dashboardPassword.value.trim();
 
         sendBtn.disabled = true;
-        sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+        sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Scanning & Verifying...';
 
         try {
-            // Verify credentials first
-            const verifyPayload = {
-                email: emailVal,
-                appPassword: appPasswordVal,
-                cfToken: turnstileResponse
-            };
+            let preparedAttachments = [];
+            if (attachedFiles.length > 0) {
+                preparedAttachments = await Promise.all(attachedFiles.map(readFileAsBase64));
+            }
 
+            // 1. Pre-send SpamScanner guard check
+            const spamCheck = await runSpamCheck(preparedAttachments);
+            if (!spamCheck) {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send All';
+                return;
+            }
+            if (spamCheck.blocked) {
+                alert(`Blocked by SpamScanner: ${spamCheck.reason}\n\nPlease fix the flagged items in the SpamScanner Guard panel before sending.`);
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send All';
+                return;
+            }
+
+            // 2. Verify Turnstile & Gmail SMTP credentials
             const verifyResponse = await fetch('/api/verify', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(verifyPayload)
+                body: JSON.stringify({
+                    email: emailVal,
+                    appPassword: appPasswordVal,
+                    cfToken: turnstileResponse
+                })
             });
             const verifyResult = await verifyResponse.json();
 
@@ -254,83 +412,76 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert(verifyResult.message || 'Invalid credentials or spam check failed.');
                 sendBtn.disabled = false;
                 sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send All';
-                try { turnstile.reset(); } catch(e){} // reset captcha on fail
+                try { turnstile.reset(); } catch (e) {}
                 return;
             }
 
-            // Start sending batches
+            const verifyToken = verifyResult.verifyToken;
+
+            // 3. Start sending batches
             startSendingUI(extractedEmails.length);
 
-            // Convert attachments to base64 once for all batches
-            let preparedAttachments = [];
-            if (attachedFiles && attachedFiles.length > 0) {
-                updateProgressUI(0, 0, extractedEmails.length, 'Encoding attachments...');
-                try {
-                    preparedAttachments = await Promise.all(attachedFiles.map(readFileAsBase64));
-                } catch (readErr) {
-                    alert('Error reading attachment: ' + readErr.message);
-                    isSending = false;
-                    sendBtn.disabled = false;
-                    sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send All';
-                    return;
-                }
-            }
-
-            // Loop and chunk emails to prevent server timeouts
-            // Chunk size of 10 for better throughput - matches server's max batch size
             const chunkSize = 10;
             let sentCount = 0;
             let failedCount = 0;
+            let blockedByServer = null;
 
             for (let i = 0; i < extractedEmails.length; i += chunkSize) {
                 if (stopRequested) break;
 
                 const chunk = extractedEmails.slice(i, i + chunkSize);
-
-                // Show current status
-                updateProgressUI(sentCount, failedCount, extractedEmails.length, `Sending to batch ${Math.floor(i/chunkSize) + 1}...`);
+                updateProgressUI(sentCount, failedCount, extractedEmails.length, `Sending batch ${Math.floor(i / chunkSize) + 1}...`);
 
                 try {
-                    const payload = {
-                        email: emailVal,
-                        appPassword: appPasswordVal,
-                        senderName: senderName.value.trim(),
-                        subject: subject.value.trim(),
-                        messageBody: messageBody.value.trim(),
-                        recipients: chunk,
-                        cfToken: turnstileResponse,
-                        attachments: preparedAttachments
-                    };
-
                     const response = await fetch('/api/send-batch', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
+                        body: JSON.stringify({
+                            email: emailVal,
+                            appPassword: appPasswordVal,
+                            senderName: senderName.value.trim(),
+                            subject: subject.value.trim(),
+                            messageBody: messageBody.value.trim(),
+                            recipients: chunk,
+                            cfToken: turnstileResponse,
+                            verifyToken,
+                            attachments: preparedAttachments
+                        })
                     });
 
                     const result = await response.json();
 
+                    if (result.blocked) {
+                        renderSpamScanResult(result);
+                        blockedByServer = result.message || 'Blocked by SpamScanner';
+                        failedCount += extractedEmails.length - (sentCount + failedCount);
+                        updateProgressUI(sentCount, failedCount, extractedEmails.length);
+                        break;
+                    }
+
                     if (result.success) {
                         sentCount += result.results.sent;
                         failedCount += result.results.failed;
+                        if (result.stopped) {
+                            stopRequested = true;
+                        }
                     } else {
                         failedCount += chunk.length;
                     }
-
                 } catch (err) {
                     console.error('Batch failed:', err);
                     failedCount += chunk.length;
                 }
 
-                // Update final progress for this batch
                 updateProgressUI(sentCount, failedCount, extractedEmails.length);
-
-                // Minimal delay between batches
                 await new Promise(res => setTimeout(res, 200));
             }
 
             isSending = false;
-            if (stopRequested) {
+            if (blockedByServer) {
+                statusIcon.className = 'fa-solid fa-shield-halved text-danger';
+                statusText.textContent = blockedByServer;
+            } else if (stopRequested) {
                 statusIcon.className = 'fa-solid fa-circle-stop text-danger';
                 statusText.textContent = 'Stopped by user.';
             } else {
@@ -338,7 +489,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 statusText.textContent = 'Completed successfully!';
             }
             finishSendingUI();
-
         } catch (error) {
             console.error('Send error:', error);
             alert('Failed to connect to server.');
@@ -349,7 +499,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 sendBtn.disabled = false;
                 sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send All';
             }
-            try { turnstile.reset(); } catch(e){} // Reset token when done
+            try { turnstile.reset(); } catch (e) {}
         }
     });
 
@@ -357,20 +507,10 @@ document.addEventListener('DOMContentLoaded', () => {
     stopBtn.addEventListener('click', () => {
         stopRequested = true;
         statusIcon.className = 'fa-solid fa-spinner fa-spin text-warning';
-        statusText.textContent = 'Stopping... waiting for current batch...';
+        statusText.textContent = 'Stopping... waiting for current email...';
         stopBtn.disabled = true;
+        fetch('/api/stop', { method: 'POST' }).catch(() => {});
     });
-
-    // Helper functions
-    function resetProgressUI() {
-        statTotal.textContent = '0';
-        statSent.textContent = '0';
-        statFailed.textContent = '0';
-        statRemaining.textContent = '0';
-        progressBar.style.width = '0%';
-        statusIcon.className = 'fa-solid fa-circle-pause text-muted';
-        statusText.textContent = 'Ready to send';
-    }
 
     function startSendingUI(total) {
         isSending = true;
@@ -388,7 +528,6 @@ document.addEventListener('DOMContentLoaded', () => {
         stopBtn.classList.remove('hidden');
         stopBtn.disabled = false;
 
-        // Disable inputs
         setInputState(true);
     }
 
@@ -420,5 +559,8 @@ document.addEventListener('DOMContentLoaded', () => {
         subject.disabled = disabled;
         messageBody.disabled = disabled;
         recipientsInput.disabled = disabled;
+        if (attachFileBtn) attachFileBtn.disabled = disabled;
+        if (spamCheckBtn) spamCheckBtn.disabled = disabled;
     }
 });
+

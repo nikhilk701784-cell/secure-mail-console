@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "deploy": "wrangler deploy",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@aws-sdk/client-ses": "^3.1008.0",
@@ -15,7 +15,8 @@
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "nodemailer": "^8.0.1",
-    "socket.io": "^4.8.3"
+    "socket.io": "^4.8.3",
+    "spamscanner": "^7.0.23"
   },
   "devDependencies": {
     "wrangler": "^4.73.0"
